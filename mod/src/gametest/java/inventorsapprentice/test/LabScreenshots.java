@@ -28,6 +28,17 @@ public class LabScreenshots implements FabricClientGameTest {
 	private static final String[] MATERIALS = {"tough=60,bouncy=70", "magnetic=70", "electric=90", "glowing=90,echo=30", "disco=70",
 			"heat_proof=80,floaty=50", "see_through=80,floaty=40", "explosive=80", "frosty=60"};
 
+	private static void nameInJournal(ClientGameTestContext context, String name) {
+		context.runOnClient(client -> {
+			var screen = client.gui.screen();
+			var box = screen.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.EditBox).findFirst().orElseThrow();
+			screen.setFocused(box);
+			((net.minecraft.client.gui.components.EditBox) box).setValue(name);
+		});
+		context.getInput().pressKey(InputConstants.KEY_RETURN);
+		context.waitTicks(10);
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -114,6 +125,13 @@ public class LabScreenshots implements FabricClientGameTest {
 			context.clickScreenButton("lab.inventors_apprentice.silly");
 			context.waitTicks(10);
 			context.takeScreenshot("6_journal_silly");
+			context.getInput().pressKey(InputConstants.KEY_RETURN);
+			nameInJournal(context, "turbo pickle");
+			context.takeScreenshot("6b_journal_taken");
+			if (!context.computeOnClient(client -> client.gui.screen().isInputCaptured())) throw new AssertionError("A taken name should keep him in the box");
+			nameInJournal(context, "Moon Burp");
+			if (context.computeOnClient(client -> client.gui.screen().isInputCaptured())) throw new AssertionError("Enter should finish the name in the Journal");
+			if (!context.computeOnClient(client -> Known.all().getFirst().name()).equals("Moon Burp")) throw new AssertionError("Enter in the Journal did not save the name");
 			boolean named = context.computeOnClient(client -> {
 				String his = Known.all().getFirst().name();
 				return !his.isEmpty() && client.gui.screen().children().stream().anyMatch(c -> c instanceof Button b && b.getMessage().getString().equals(his));

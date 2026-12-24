@@ -44,11 +44,14 @@ public class InventorsApprenticeClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, ModContent.LAB_MENU, LabScreen::new);
 		Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, InventorsApprentice.id("invention"), InventionTint.MAP_CODEC);
+		Registry.register(BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, InventorsApprentice.id("shape"), InventionShape.TYPE);
 		KeyMapping journal = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.inventors_apprentice.journal", InputConstants.KEY_J,
 				KeyMapping.Category.register(InventorsApprentice.id("main"))));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (journal.consumeClick()) if (client.player != null) client.gui.setScreen(Tips.first("help") ? new HelpScreen() : new JournalScreen());
 			Tips.tick(client);
+			// A falling meteorite turns night into day.
+			if (client.level != null) for (var entity : client.level.entitiesForRendering()) if (entity instanceof net.minecraft.world.entity.Display.BlockDisplay && entity.isCurrentlyGlowing()) client.level.setSkyFlashTime(3);
 		});
 		ClientPlayNetworking.registerGlobalReceiver(Journal.News.TYPE, (news, context) -> {
 			if (news.fresh()) {

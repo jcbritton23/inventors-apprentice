@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 
 public class LabScreen extends AbstractContainerScreen<LabMenu> {
@@ -19,6 +20,10 @@ public class LabScreen extends AbstractContainerScreen<LabMenu> {
 	private NameTag tag;
 	/** The last new material the name box was opened for, so it only grabs the keyboard once. */
 	private Profile asked;
+	/** What he just made, so the crafting panel stays up after he takes it. */
+	private Profile last;
+	/** True right after Enter put his invention in his items. */
+	private boolean kept;
 
 	public LabScreen(LabMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title);
@@ -44,6 +49,9 @@ public class LabScreen extends AbstractContainerScreen<LabMenu> {
 		tag.show(Known.get(menu.made().get(ModContent.PROFILE)));
 		tag.tick();
 		Profile made = menu.made().get(ModContent.PROFILE);
+		if (made != null) last = made;
+		if (made != null || !menu.input(0).isEmpty() || !menu.input(1).isEmpty()) kept = false;
+		if (made == null && !(menu.input(0).isEmpty() && menu.input(1).isEmpty())) last = null;
 		if (made == null) {
 			if (getFocused() == tag.box) setFocused(null);
 			asked = null;
@@ -54,12 +62,18 @@ public class LabScreen extends AbstractContainerScreen<LabMenu> {
 		mix.active = !menu.busy() && (menu.status() == LabMenu.READY || menu.status() == LabMenu.TOO_MUCH);
 	}
 
-	/** Enter finishes the name. */
+	/** Enter saves the name and puts the invention in his items, ready for the next mix. */
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (getFocused() == tag.box && event.isConfirmation()) {
-			tag.flush();
+		if (tag.isDone(event, getFocused())) {
+			if (!tag.finish()) {
+				setFocused(tag.box);
+				return true;
+			}
 			setFocused(null);
+			last = menu.made().get(ModContent.PROFILE);
+			minecraft.gameMode.handleContainerInput(menu.containerId, LabMenu.OUTPUT, 0, ContainerInput.QUICK_MOVE, minecraft.player);
+			kept = menu.made().isEmpty();
 			return true;
 		}
 		return super.keyPressed(event);
@@ -99,11 +113,12 @@ public class LabScreen extends AbstractContainerScreen<LabMenu> {
 		super.extractRenderState(graphics);
 		tag.drawPaint(graphics);
 		Profile now = menu.busy() ? null : menu.made().get(ModContent.PROFILE);
+		Profile show = menu.busy() ? null : now != null ? now : last;
+		int side = leftPos + imageWidth + 6;
+		if (show != null && side + Forms.WIDE < width) Forms.panel(graphics, font, side, topPos, show, Known.color(show));
 		if (now != null) {
-			int side = leftPos + imageWidth + 6;
-			if (side + Forms.WIDE < width) Forms.panel(graphics, font, side, topPos, now, Known.color(now));
-			if (menu.isNew() && (tag.unnamed() || getFocused() == tag.box)) {
-				Component ask = line("ask");
+			if (tag.taken() || menu.isNew() && (tag.unnamed() || getFocused() == tag.box)) {
+				Component ask = line(tag.taken() ? "taken" : "ask");
 				int wide = font.width(ask), x = Math.max(6, leftPos + (imageWidth - wide) / 2), y = topPos - 36;
 				graphics.fill(x - 5, y - 1, x + wide + 5, y + 10, 0xF0204030);
 				graphics.text(font, ask, x, y + 1, 0xFFFFE070, false);
@@ -139,8 +154,8 @@ public class LabScreen extends AbstractContainerScreen<LabMenu> {
 		graphics.text(font, line("power"), 26, 18, TEXT, false);
 		graphics.text(font, "+", 49, 34, TEXT, false);
 		boolean justMixed = menu.status() == LabMenu.EMPTY && menu.lastResult() != LabMenu.NOTHING;
-		Component message = menu.busy() ? line("mixing") : justMixed && !menu.isNew() && menu.lastResult() == LabMenu.MADE ? line("again") : justMixed && menu.lastResult() == LabMenu.BONUS ? Component.translatable("lab.inventors_apprentice.bonus", inventorsapprentice.content.InventionText.trait(menu.bonus())) : justMixed ? line("result" + menu.lastResult()) : line("status" + menu.status());
-		int color = menu.status() == LabMenu.TOO_MUCH ? 0xFFB01010 : justMixed && menu.lastResult() == LabMenu.BONUS ? 0xFF9020B0 : TEXT;
+		Component message = menu.busy() ? line("mixing") : kept ? line("kept") : justMixed && !menu.isNew() && menu.lastResult() == LabMenu.MADE ? line("again") : justMixed && menu.lastResult() == LabMenu.BONUS ? Component.translatable("lab.inventors_apprentice.bonus", inventorsapprentice.content.InventionText.trait(menu.bonus())) : justMixed ? line("result" + menu.lastResult()) : line("status" + menu.status());
+		int color = kept ? 0xFF207030 : menu.status() == LabMenu.TOO_MUCH ? 0xFFB01010 : justMixed && menu.lastResult() == LabMenu.BONUS ? 0xFF9020B0 : TEXT;
 		graphics.text(font, message, (imageWidth - font.width(message)) / 2, 56, color, false);
 	}
 }

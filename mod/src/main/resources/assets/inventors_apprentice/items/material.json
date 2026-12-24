@@ -1,11 +1,149 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "inventors_apprentice:item/material",
-    "tints": [
+    "type": "minecraft:select",
+    "property": "inventors_apprentice:shape",
+    "cases": [
       {
-        "type": "inventors_apprentice:invention"
+        "when": "crystal",
+        "model": {
+          "type": "minecraft:model",
+          "model": "inventors_apprentice:item/shape_crystal",
+          "tints": [
+            {
+              "type": "inventors_apprentice:invention"
+            }
+          ]
+        }
+      },
+      {
+        "when": "ingot",
+        "model": {
+          "type": "minecraft:model",
+          "model": "inventors_apprentice:item/shape_ingot",
+          "tints": [
+            {
+              "type": "inventors_apprentice:invention"
+            }
+          ]
+        }
+      },
+      {
+        "when": "star",
+        "model": {
+          "type": "minecraft:model",
+          "model": "inventors_apprentice:item/shape_star",
+          "tints": [
+            {
+              "type": "inventors_apprentice:invention"
+            }
+          ]
+        }
+      },
+      {
+        "when": "donut",
+        "model": {
+          "type": "minecraft:model",
+          "model": "inventors_apprentice:item/shape_donut",
+          "tints": [
+            {
+              "type": "inventors_apprentice:invention"
+            }
+          ]
+        }
+      },
+      {
+        "when": "gear",
+        "model": {
+          "type": "minecraft:model",
+          "model": "inventors_apprentice:item/shape_gear",
+          "tints": [
+            {
+              "type": "inventors_apprentice:invention"
+            }
+          ]
+        }
+      },
+      {
+        "when": "egg",
+        "model": {
+          "type": "minecraft:model",
+          "model": "inventors_apprentice:item/shape_egg",
+          "tints": [
+            {
+              "type": "inventors_apprentice:invention"
+            }
+          ]
+        }
+      },
+      {
+        "when": "drop",
+        "model": {
+          "type": "minecraft:model",
+          "model": "inventors_apprentice:item/shape_drop",
+          "tints": [
+            {
+              "type": "inventors_apprentice:invention"
+            }
+          ]
+        }
+      },
+      {
+        "when": "cube",
+        "model": {
+          "type": "minecraft:model",
+          "model": "inventors_apprentice:item/shape_cube",
+          "tints": [
+            {
+              "type": "inventors_apprentice:invention"
+            }
+          ]
+        }
+      },
+      {
+        "when": "bolt",
+        "model": {
+          "type": "minecraft:model",
+          "model": "inventors_apprentice:item/shape_bolt",
+          "tints": [
+            {
+              "type": "inventors_apprentice:invention"
+            }
+          ]
+        }
+      },
+      {
+        "when": "heart",
+        "model": {
+          "type": "minecraft:model",
+          "model": "inventors_apprentice:item/shape_heart",
+          "tints": [
+            {
+              "type": "inventors_apprentice:invention"
+            }
+          ]
+        }
+      },
+      {
+        "when": "mushroom",
+        "model": {
+          "type": "minecraft:model",
+          "model": "inventors_apprentice:item/shape_mushroom",
+          "tints": [
+            {
+              "type": "inventors_apprentice:invention"
+            }
+          ]
+        }
       }
-    ]
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "inventors_apprentice:item/material",
+      "tints": [
+        {
+          "type": "inventors_apprentice:invention"
+        }
+      ]
+    }
   }
 }

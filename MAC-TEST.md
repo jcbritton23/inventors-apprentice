@@ -12,11 +12,13 @@ You need about 3 GB free. It uses about 1.5 GB once it's done.
 6. Drag **just the `setup-mac.sh` file**, not the whole folder, into the Terminal window. Then press Return.
 7. If it asks to use your Downloads folder, click **Allow**.
 
-You'll see "1 of 3 Copying the mod." The first time downloads about 1 GB, then Minecraft opens by itself. Leave the Terminal window open while you play.
+You'll see "1 of 3 Copying the mod." The first time downloads about 1 GB, which usually takes 5 to 15 minutes. Terminal may look stuck, but it's working, and Minecraft opens by itself. Leave the Terminal window open while you play.
 
 **Next time:** open the `InventorsApprentice` folder in your home folder (in Finder, press Command + Shift + H) and double-click **Play**.
 
 **To update:** delete the old zip and `inventors-apprentice-main` folder from Downloads, then do the same steps again. Your test worlds are kept.
+
+**To see the meteorite right away:** in a Creative world, press **T**, type `/meteor`, and press Return.
 
 **To remove it:** delete the `InventorsApprentice` folder from your home folder. Your test worlds are in there too.
 

@@ -55,17 +55,21 @@ public class MoonLife implements FabricClientGameTest {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getServer().runCommand("time set midnight");
 			world.getServer().runOnServer(server -> {
-				for (int i = 1; i <= 14; i++) Journal.of(server).record(server, Profile.parse("bouncy=" + (20 + i)), "Tester", "1*minecraft:slime_ball+1*minecraft:string");
+				for (int i = 1; i <= 9; i++) Journal.of(server).record(server, Profile.parse("bouncy=" + (20 + i)), "Tester", "1*minecraft:slime_ball+1*minecraft:string");
 			});
 			context.waitTicks(100);
-			need(world.getServer().computeOnServer(server -> Journal.of(server).story().meteor().isEmpty()), "14 inventions is too early for a meteorite");
-			world.getServer().runOnServer(server -> player(server).level().setBlockAndUpdate(player(server).blockPosition().above(3), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()));
+			need(world.getServer().computeOnServer(server -> Journal.of(server).story().meteor().isEmpty()), "9 inventions is too early for a meteorite");
+			context.setScreen(JournalScreen::new);
+			context.waitTicks(3);
+			context.takeScreenshot("life_0_journal_before");
+			context.setScreen(() -> null);
+			world.getServer().runOnServer(server -> BlockPos.betweenClosed(player(server).blockPosition().offset(-9, 3, -9), player(server).blockPosition().offset(9, 3, 9)).forEach(p -> player(server).level().setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState())));
 			context.waitTicks(20);
 			world.getServer().runOnServer(server -> Journal.of(server).record(server, Profile.parse("bouncy=70"), "Tester", "1*minecraft:slime_ball+1*minecraft:string"));
 			context.waitTicks(100);
 			world.getServer().runOnServer(server -> {
 				need(player(server).level().getEntitiesOfClass(Display.BlockDisplay.class, new AABB(player(server).blockPosition()).inflate(250)).isEmpty() && Journal.of(server).story().meteor().isEmpty(), "it should wait until he is outside");
-				player(server).level().removeBlock(player(server).blockPosition().above(3), false);
+				BlockPos.betweenClosed(player(server).blockPosition().offset(-9, 3, -9), player(server).blockPosition().offset(9, 3, 9)).forEach(p -> player(server).level().removeBlock(p, false));
 			});
 			boolean seen = false, landed = false;
 			for (int i = 0; i < 100 && !landed; i++) {
@@ -75,24 +79,28 @@ public class MoonLife implements FabricClientGameTest {
 					return found.isEmpty() ? null : found.getFirst().position();
 				});
 				if (rock != null && !seen) {
-					for (int shot = 0; shot < 3; shot++) {
+					for (int shot = 0; shot < 5; shot++) {
 						Vec3 now = world.getServer().computeOnServer(server -> {
 							var found = player(server).level().getEntitiesOfClass(Display.BlockDisplay.class, new AABB(player(server).blockPosition()).inflate(250));
 							return found.isEmpty() ? null : found.getFirst().position();
 						});
 						if (now == null) break;
 						Vec3 way = now.subtract(context.computeOnClient(client -> client.player.getEyePosition()));
-						context.getInput().lookAt((float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
+						context.getInput().lookAt((float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) (shot == 4 ? -12 : -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()))));
 						context.waitTicks(4);
 						context.takeScreenshot("life_1_meteor" + shot);
-						context.waitTicks(12);
+						context.waitTicks(14);
 					}
 					seen = true;
 				}
 				landed = world.getServer().computeOnServer(server -> Journal.of(server).story().meteor().isPresent());
 			}
-			need(seen && landed, "a meteorite should fall on the 15th invention, seen " + seen + " landed " + landed);
-			context.waitTicks(20);
+			need(seen && landed, "a meteorite should fall on the 10th invention, once he is outside, seen " + seen + " landed " + landed);
+			context.waitTicks(60);
+			Vec3 crater = world.getServer().computeOnServer(server -> Vec3.atCenterOf(Journal.of(server).story().meteor().orElseThrow())).subtract(context.computeOnClient(client -> client.player.getEyePosition()));
+			context.getInput().lookAt((float) Math.toDegrees(Math.atan2(-crater.x, crater.z)), -15.0F);
+			context.waitTicks(5);
+			context.takeScreenshot("life_1b_beam");
 			BlockPos capsule = world.getServer().computeOnServer(server -> Journal.of(server).story().meteor().orElseThrow());
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);

@@ -10,6 +10,7 @@ import inventorsapprentice.rules.Rules;
 import java.util.ArrayList;
 import inventorsapprentice.lab.LabMenu;
 import inventorsapprentice.moon.Launches;
+import inventorsapprentice.moon.Meteors;
 import inventorsapprentice.moon.MoonContent;
 import java.util.Comparator;
 import java.util.List;
@@ -19,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -115,6 +117,14 @@ public class JournalScreen extends Screen {
 		for (int i = 0; i < rows.size(); i++) rows.get(i).setMessage(InventionText.name(now.get(page * ROWS + i).profile(), "Material"));
 	}
 
+	/** Enter finishes the name. */
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (!tag.isDone(event, getFocused())) return super.keyPressed(event);
+		setFocused(tag.finish() ? null : tag.box);
+		return true;
+	}
+
 	@Override
 	public void removed() {
 		tag.flush();
@@ -183,6 +193,14 @@ public class JournalScreen extends Screen {
 		}
 		if (!Known.story().plans()) {
 			Known.story().meteor().ifPresent(pos -> graphics.text(font, PadScreen.line("look", pos.getX(), pos.getZ()), left() + 158, top() + 148, 0xFFB05010, false));
+			if (Known.story().meteor().isEmpty()) graphics.text(font, PadScreen.line(all.size() < Meteors.INVENTIONS ? "soon" : "go_out_short", Meteors.INVENTIONS), left() + 158, top() + 148, 0xFFB05010, false);
+		}
+		if (tag.taken()) {
+			Component taken = line("taken");
+			int at = left() + 158, under = top() + 48;
+			graphics.nextStratum();
+			graphics.fill(at - 2, under, at + font.width(taken) + 6, under + 14, 0xF0204030);
+			graphics.text(font, taken, at + 2, under + 3, 0xFFFFE070, false);
 		}
 	}
 

@@ -11,9 +11,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
-/** The name box, silly button, and color button, shared by the Lab and the Journal. */
+/** The name box, silly name button, and color button, shared by the Lab and the Journal. */
 final class NameTag {
 	private static final List<String> FIRST = List.of("Grandma", "Wobble", "Captain", "Turbo", "Professor", "Mega", "Suspicious", "Soggy", "Royal", "Forbidden", "Sneaky", "Cosmic");
 	private static final List<String> LAST = List.of("Goop", "Noodle", "Biscuit", "Thunder", "Pickle", "Pants", "Nugget", "Burp", "Waffle", "Banana", "Moose", "Sock");
@@ -23,16 +25,21 @@ final class NameTag {
 	final Button silly, paint;
 	private String key = "", sent = "";
 	private int color = -1, wait;
+	/** True after he presses Enter on a name another invention has, until he changes it. */
+	private boolean taken;
 
 	NameTag(Font font, int x, int y) {
-		box = new EditBox(font, x, y, 112, 18, Component.translatable("lab.inventors_apprentice.name"));
+		box = new EditBox(font, x, y, 92, 18, Component.translatable("lab.inventors_apprentice.name"));
 		box.setMaxLength(Journal.LONGEST_NAME);
 		box.setHint(Component.translatable("lab.inventors_apprentice.name"));
-		box.setResponder(text -> wait = 8);
+		box.setResponder(text -> {
+			wait = 8;
+			taken = false;
+		});
 		silly = Button.builder(Component.translatable("lab.inventors_apprentice.silly"), b -> {
 			box.setValue(pick(FIRST) + " " + pick(LAST));
 			send();
-		}).bounds(x + 115, y - 1, 36, 20).build();
+		}).bounds(x + 95, y - 1, 56, 20).build();
 		paint = Button.builder(Component.empty(), b -> {
 			int at = 0;
 			for (int i = 0; i < COLORS.length; i++) if (COLORS[i] == color) at = i;
@@ -63,6 +70,7 @@ final class NameTag {
 			box.setValue(entry.name());
 			sent = entry.name();
 			wait = 0;
+			taken = false;
 		}
 	}
 
@@ -75,6 +83,23 @@ final class NameTag {
 		if (!key.isEmpty() && !box.getValue().equals(sent)) send();
 	}
 
+	/** Enter means done, even right after pressing Silly name or the color. */
+	boolean isDone(KeyEvent event, GuiEventListener focused) {
+		return event.isConfirmation() && !key.isEmpty() && focused != null && widgets().contains(focused);
+	}
+
+	/** Saves the name. False if another invention already has it. */
+	boolean finish() {
+		String name = box.getValue().strip();
+		taken = !name.isEmpty() && Known.all().stream().anyMatch(e -> !e.key().equals(key) && e.name().equalsIgnoreCase(name));
+		if (!taken) flush();
+		return !taken;
+	}
+
+	boolean taken() {
+		return taken;
+	}
+
 	private void send() {
 		if (key.isEmpty()) return;
 		sent = box.getValue();
@@ -84,7 +109,7 @@ final class NameTag {
 
 	/** True while something new is waiting for its first name. */
 	boolean unnamed() {
-		return !key.isEmpty() && sent.isEmpty();
+		return !key.isEmpty() && Known.name(inventorsapprentice.rules.Profile.parse(key)).isEmpty();
 	}
 
 	void drawPaint(GuiGraphicsExtractor graphics) {

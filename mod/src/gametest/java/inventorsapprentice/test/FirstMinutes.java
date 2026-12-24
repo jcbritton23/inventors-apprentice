@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import inventorsapprentice.client.LabScreen;
 import inventorsapprentice.content.ModContent;
 import inventorsapprentice.journal.Journal;
+import java.util.List;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -87,7 +88,8 @@ public class FirstMinutes implements FabricClientGameTest {
 			context.getInput().typeChars("Boom Butter");
 			context.getInput().pressKey(InputConstants.KEY_RETURN);
 			context.waitTicks(10);
-			move(context, 2, find(context, 30, ItemStack::isEmpty));
+			context.takeScreenshot("first_6b_enter");
+			find(context, 3, s -> ModContent.isInvention(s) && s.getCount() == 12);
 			move(context, find(context, 3, s -> s.is(Items.REDSTONE)), 0);
 			move(context, find(context, 3, s -> s.is(Items.COBBLESTONE)), 1);
 			context.clickScreenButton("lab.inventors_apprentice.mix");
@@ -95,7 +97,11 @@ public class FirstMinutes implements FabricClientGameTest {
 			context.takeScreenshot("first_7_second_mix");
 			context.clickScreenButton("lab.inventors_apprentice.silly");
 			context.waitTicks(5);
-			move(context, 2, find(context, 30, ItemStack::isEmpty));
+			String silly = world.getServer().computeOnServer(server -> List.copyOf(Journal.of(server).entries()).getLast().name());
+			context.getInput().pressKey(InputConstants.KEY_RETURN);
+			context.waitTicks(5);
+			need(context.computeOnClient(c -> c.player.containerMenu.getSlot(2).getItem().isEmpty()), "Enter after Silly name should take the invention");
+			need(!silly.isEmpty() && world.getServer().computeOnServer(server -> List.copyOf(Journal.of(server).entries()).getLast().name()).equals(silly), "Enter should keep the silly name, not pick another");
 			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTicks(10);
 			need(world.getServer().computeOnServer(server -> Journal.of(server).entries().stream().anyMatch(e -> e.name().equals("Boom Butter") && e.key().contains("firework"))), "the first mix should be a named firework material");
@@ -132,6 +138,9 @@ public class FirstMinutes implements FabricClientGameTest {
 			context.waitTicks(80);
 			need(world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().getHealth()) >= 20, "and land him safely");
 			need(world.getServer().computeOnServer(server -> !inventorsapprentice.journal.Welcome.greet(server.getPlayerList().getPlayers().getFirst(), Journal.of(server))), "the kit is only given once");
+			world.getServer().runCommand("meteor");
+			context.waitTicks(220);
+			need(world.getServer().computeOnServer(server -> Journal.of(server).story().meteor().isPresent()), "/meteor should drop one right away, even by day");
 		}
 	}
 }

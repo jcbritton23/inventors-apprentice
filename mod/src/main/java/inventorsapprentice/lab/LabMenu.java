@@ -32,7 +32,8 @@ public class LabMenu extends AbstractContainerMenu {
 	public static final String MOON_RECIPE = "moon!";
 	public static final int EMPTY = 0, READY = 1, TOO_MUCH = 2, NOT_AN_INGREDIENT = 3, OUTPUT_FULL = 4;
 	public static final int NOTHING = 0, MADE = 1, BONUS = 2, MELTDOWN = 4;
-	private static final int INPUTS = 2, OUTPUT = 2, INVENTORY_START = 3;
+	public static final int OUTPUT = 2;
+	private static final int INPUTS = 2, INVENTORY_START = 3;
 
 	private final ContainerLevelAccess access;
 	private final DataSlot status = DataSlot.standalone();

@@ -60,7 +60,9 @@ exec sh ./gradlew runClient --console=plain
 PLAY
 chmod +x "$DEST/Play.command"
 
-echo "3 of 3  Starting Minecraft. The first time downloads about 1 GB, so give it a while."
+echo "3 of 3  Starting Minecraft."
+echo "        The first time, it downloads about 1 GB. That usually takes 5 to 15 minutes, and"
+echo "        nothing new may show up here for a while. That's normal: it isn't stuck."
 echo "        Leave this window open while you play."
 echo "        Next time, double-click Play in the InventorsApprentice folder in your home folder."
 exec "$DEST/Play.command"

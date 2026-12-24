@@ -115,6 +115,10 @@ public class MoonTrip implements FabricClientGameTest {
 			context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
 			context.waitTicks(80);
 			context.takeScreenshot("moon_4_liftoff");
+			context.waitTicks(70);
+			need(world.getServer().computeOnServer(server -> inventorsapprentice.moon.Flights.of(server).flying(player(server).getUUID()) != null && player(server).isPassenger()), "he should still be flying, in his seat, 5 seconds after liftoff");
+			System.out.println("[moon] 5 seconds up, " + (int) (world.getServer().computeOnServer(server -> player(server).getY()) - pad.getY()) + " blocks high");
+			context.takeScreenshot("moon_4b_high");
 			waitFor(context, world, true);
 			context.waitTicks(60);
 			context.takeScreenshot("moon_5_landed");

@@ -54,7 +54,7 @@ import org.slf4j.LoggerFactory;
 
 /** Everything the launch pad does: building the quick rocket, countdown, liftoff, landing, and calling home. */
 public final class Launches {
-	public static final int FUEL = 4, COUNTDOWN = 100, RISE = 70;
+	public static final int FUEL = 4, COUNTDOWN = 100, RISE = 120;
 	public static final int BUILD = 0, LAUNCH = 1, CALL_HOME = 2;
 	private static final String TAG = "inventors_apprentice_temporary";
 	private static final int MOST_PICTURES = 500;
@@ -431,7 +431,7 @@ public final class Launches {
 	private static boolean rise(Flight flight) {
 		flight.riders.removeIf(Entity::isRemoved);
 		if (flight.tick++ < RISE && !flight.riders.isEmpty()) {
-			flight.chair.setPos(flight.chair.position().add(0, flight.tick * 0.03, 0));
+			flight.chair.setPos(flight.chair.position().add(0, flight.tick * 0.015, 0));
 			for (ServerPlayer rider : flight.riders) if (rider.getVehicle() != flight.chair) rider.startRiding(flight.chair, true, true);
 			Vec3 at = flight.chair.position();
 			flight.from.sendParticles(ParticleTypes.FLAME, at.x, at.y - 3, at.z, 10, 0.4, 0.2, 0.4, 0.05);

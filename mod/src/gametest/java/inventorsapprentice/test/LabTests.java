@@ -4,6 +4,7 @@ import inventorsapprentice.content.InventionBlock;
 import inventorsapprentice.content.InventionBlockEntity;
 import inventorsapprentice.content.ModContent;
 import com.mojang.serialization.JsonOps;
+import inventorsapprentice.journal.Clues;
 import inventorsapprentice.journal.Entry;
 import inventorsapprentice.journal.Journal;
 import inventorsapprentice.journal.Known;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -76,6 +78,37 @@ public class LabTests {
 			check(test, works, "bad hint for " + a.key() + " x" + x + " and " + b.key() + " x" + y);
 		}
 		check(test, hints > 100, "expected plenty of hints, got " + hints);
+		test.succeed();
+	}
+
+	/** Does exactly what the Rocket page says, with the ingredient it pictures. */
+	@GameTest
+	public void rocketHintsReallyWork(GameTestHelper test) {
+		for (String part : Rules.get().rocket().keySet()) {
+			List<Entry> made = new java.util.ArrayList<>();
+			for (int step = 0; step < 5; step++) {
+				Clues.Hint hint = Clues.next(made, part);
+				if (hint == null) break;
+				Profile a = hint.mix().isEmpty() ? ModContent.ingredient(Clues.example(hint.traits().getFirst())) : hint.mix().getFirst();
+				Profile b = hint.mix().isEmpty() ? ModContent.ingredient(Clues.example(hint.traits().getLast())) : hint.mix().getLast();
+				made.add(new Entry(Mixer.mix(a, hint.mix().isEmpty() ? 1 : 2, b, 1).profile().key(), "", -1, "Tester", List.of()));
+			}
+			check(test, Clues.next(made, part) == null, "the hints never made a " + part + ": " + made);
+		}
+		test.succeed();
+	}
+
+	/** With the pictured ingredients, every clue can be finished: two to one for lots, one to one for the same. */
+	@GameTest
+	public void secretCluesAreTrue(GameTestHelper test) {
+		for (boolean moon : new boolean[] {false, true}) for (Rules.Reaction r : moon ? Rules.get().moonReactions() : Rules.get().reactions()) {
+			int lots = r.lean() ? 2 : 1;
+			var mixed = Mixer.mix(ModContent.ingredient(Clues.example(r.lead())), lots, ModContent.ingredient(Clues.example(r.with())), 1, moon);
+			check(test, mixed.reaction().equals(r.result()), "clue for " + r.result() + " gives " + mixed.reaction());
+			String recipe = (moon ? LabMenu.MOON_RECIPE : "") + lots + "*" + BuiltInRegistries.ITEM.getKey(Clues.example(r.lead()).getItem()) + "+1*" + BuiltInRegistries.ITEM.getKey(Clues.example(r.with()).getItem());
+			List<Entry> made = List.of(new Entry(mixed.profile().key(), "", -1, "Tester", List.of(recipe)));
+			check(test, Clues.solved(made, moon).equals(java.util.Set.of(r.result())) && Clues.solved(made, !moon).isEmpty(), "should count as solved: " + recipe);
+		}
 		test.succeed();
 	}
 

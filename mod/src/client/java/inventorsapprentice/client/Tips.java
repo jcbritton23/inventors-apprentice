@@ -2,6 +2,7 @@ package inventorsapprentice.client;
 
 import inventorsapprentice.content.ModContent;
 import inventorsapprentice.journal.Known;
+import inventorsapprentice.rules.Rules;
 import inventorsapprentice.moon.MoonContent;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -101,6 +102,7 @@ public final class Tips {
 		show("welcome");
 		firstLab(client);
 		if (Known.all().stream().anyMatch(e -> !e.name().isEmpty())) show("craft");
+		if (Known.all().stream().anyMatch(e -> Rules.get().reactions().stream().anyMatch(r -> e.profile().traits().containsKey(r.result())))) show("secret");
 		if (Known.story().plans()) show("rocket");
 		else if (Known.story().meteor().isPresent()) show("meteor");
 		if (MoonContent.onMoon(client.player)) show("moon");

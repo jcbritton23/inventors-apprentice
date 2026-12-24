@@ -122,6 +122,24 @@ public class LabScreenshots implements FabricClientGameTest {
 			context.clickScreenButton("moon.inventors_apprentice.rocket");
 			context.waitTicks(3);
 			context.takeScreenshot("7_rocket_page");
+			world.getServer().runOnServer(server -> {
+				Journal.of(server).record(server, Profile.parse("tough=90"), "Tester", "1*minecraft:cobblestone+1*minecraft:cobblestone");
+				Journal.of(server).record(server, Profile.parse("explosive=90"), "Tester", "1*minecraft:gunpowder+1*minecraft:gunpowder");
+				Journal.of(server).rename(server, "tough=90", "Forbidden Hot Potato Sock", -1);
+				Journal.of(server).visitMoon(server);
+			});
+			context.waitTicks(5);
+			context.takeScreenshot("7b_rocket_next");
+			context.clickScreenButton("moon.inventors_apprentice.inventions");
+			context.waitTicks(3);
+			context.takeScreenshot("7c_journal_again");
+			context.runOnClient(client -> client.gui.screen().children().stream().filter(c -> c instanceof Button b && b.getMessage().getString().startsWith("Secrets:"))
+					.map(c -> (Button) c).findFirst().orElseThrow().onPress(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_RETURN, 0, 0, false)));
+			context.waitTicks(3);
+			context.takeScreenshot("7d_secrets");
+			context.clickScreenButton("lab.inventors_apprentice.moon_secrets");
+			context.waitTicks(3);
+			context.takeScreenshot("7e_moon_secrets");
 			context.clickScreenButton("help.inventors_apprentice.help");
 			for (int page = 1; page <= 9; page++) {
 				context.waitTicks(3);

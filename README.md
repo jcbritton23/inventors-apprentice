@@ -11,7 +11,7 @@ You need **Minecraft: Java Edition**, version **26.4.1**. Phones, tablets, conso
 1. **Get Minecraft.** Install the launcher from [minecraft.net](https://www.minecraft.net/download), sign in, and play Java Edition once. Then close the game and the launcher.
 2. **Get Fabric.** Download the installer from [fabricmc.net](https://fabricmc.net/use/installer/) and open it. Choose Minecraft version **26.4.1**, leave the rest alone, and press **Install**.
 3. **Get the mod.** On the [Releases page](../../releases/latest), download both files ending in `.jar`:
-   - `inventors-apprentice-0.4.0.jar`
+   - `inventors-apprentice-0.4.1.jar`
    - `fabric-api-0.170.1+26.4.1.jar`
 
    Don't open them. They aren't programs.
@@ -33,6 +33,8 @@ This is the setup people use to make mods. It's for trying this mod out, and nee
    ```
 
 The first time takes a while. It uses about 1.5 GB, all in a folder named `InventorsApprentice` in your home folder. After that, double-click **Play** in that folder. To remove it, delete the folder.
+
+To update it, delete the old zip and `inventors-apprentice-main` folder from Downloads, then do the same steps again. Your test worlds are kept.
 
 ## Start
 

@@ -2,6 +2,7 @@ package inventorsapprentice.client;
 
 import inventorsapprentice.content.InventionText;
 import inventorsapprentice.content.ModContent;
+import inventorsapprentice.journal.Clues;
 import inventorsapprentice.journal.Entry;
 import inventorsapprentice.journal.Known;
 import inventorsapprentice.rules.Profile;
@@ -14,6 +15,7 @@ import inventorsapprentice.moon.MoonContent;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -29,7 +31,9 @@ public class JournalScreen extends Screen {
 	private static final int WIDE = 340, TALL = 216, ROWS = 7, PAPER = 0xFFEFE3C4, INK = 0xFF3A2A1C, FAINT = 0xFF8A7558, SECRET = 0xFF9020B0;
 	private int page;
 	private static final Map<String, String> SHAPES = Map.of("hull", "MMMM MMMM", "engine", "MMMMRMM M", "fuel_tank", "MM MM MM ", "window", " M MMM M ");
-	private boolean rocket;
+	private enum View { INVENTIONS, ROCKET, SECRETS, MOON_SECRETS }
+	private View view = View.INVENTIONS;
+	private Set<String> solved = Set.of();
 	private String chosen = "";
 	private NameTag tag;
 	private List<Entry> shown = List.of();
@@ -57,10 +61,13 @@ public class JournalScreen extends Screen {
 
 	@Override
 	protected void init() {
-		if (Known.story().plans()) addRenderableWidget(Button.builder(PadScreen.line(rocket ? "inventions" : "rocket"), b -> {
-			rocket = !rocket;
-			rebuildWidgets();
-		}).bounds(left() + WIDE - 76, top() + 4, 70, 18).build());
+		boolean creative = minecraft.player != null && minecraft.player.hasInfiniteMaterials();
+		if (view != View.INVENTIONS) go(PadScreen.line("inventions"), View.INVENTIONS, left() + WIDE - 76, top() + 4, 70);
+		else if (Known.story().plans() || creative) go(PadScreen.line("rocket"), View.ROCKET, left() + WIDE - 76, top() + 4, 70);
+		solved = Clues.solved(Known.all(), view == View.MOON_SECRETS);
+		if (view == View.INVENTIONS) go(line("secret_count", solved.size(), Rules.get().reactions().size()), View.SECRETS, left() + 158, top() + 188, 174);
+		if (view == View.SECRETS && Known.story().moon()) go(line("moon_secrets"), View.MOON_SECRETS, left() + WIDE - 110, top() + TALL - 24, 104);
+		if (view == View.MOON_SECRETS) go(line("earth_secrets"), View.SECRETS, left() + WIDE - 110, top() + TALL - 24, 104);
 		addRenderableWidget(Button.builder(Tips.line("help"), b -> minecraft.gui.setScreen(new HelpScreen())).bounds(left() + WIDE - 120, top() + 4, 40, 18).build());
 		if (minecraft.player != null && MoonContent.onMoon(minecraft.player)) {
 			addRenderableWidget(Button.builder(PadScreen.line("call_home"), b -> {
@@ -71,7 +78,7 @@ public class JournalScreen extends Screen {
 		List<Entry> all = Known.all();
 		shown = all;
 		rows.clear();
-		if (rocket) all = List.of();
+		if (view != View.INVENTIONS) all = List.of();
 		if (chosen.isEmpty() && !all.isEmpty()) chosen = all.getFirst().key();
 		int pages = Math.max(1, (all.size() + ROWS - 1) / ROWS);
 		page = Math.clamp(page, 0, pages - 1);
@@ -88,8 +95,16 @@ public class JournalScreen extends Screen {
 		}
 		tag = new NameTag(font, left() + 158, top() + 27);
 		tag.widgets().forEach(this::addRenderableWidget);
-		tag.show(rocket ? null : chosen());
-		if (rocket) tag.widgets().forEach(this::removeWidget);
+		tag.show(view != View.INVENTIONS ? null : chosen());
+		if (view != View.INVENTIONS) tag.widgets().forEach(this::removeWidget);
+	}
+
+	private void go(Component label, View to, int x, int y, int wide) {
+		addRenderableWidget(Button.builder(label, b -> {
+			tag.flush();
+			view = to;
+			rebuildWidgets();
+		}).bounds(x, y, wide, 18).build());
 	}
 
 	private void turn(int by) {
@@ -102,7 +117,7 @@ public class JournalScreen extends Screen {
 		super.tick();
 		tag.tick();
 		List<Entry> now = Known.all();
-		if (rocket || now.equals(shown)) return;
+		if (view != View.INVENTIONS || now.equals(shown)) return;
 		shown = now;
 		for (int i = 0; i < rows.size(); i++) rows.get(i).setMessage(InventionText.name(now.get(page * ROWS + i).profile(), "Material"));
 	}
@@ -123,14 +138,15 @@ public class JournalScreen extends Screen {
 		super.extractBackground(graphics);
 		graphics.fill(left() - 4, top() - 4, left() + WIDE + 4, top() + TALL + 4, 0xFF5A3A24);
 		graphics.fill(left(), top(), left() + WIDE, top() + TALL, PAPER);
-		if (!rocket) graphics.fill(left() + 151, top() + 6, left() + 152, top() + TALL - 6, 0xFFCDB98F);
+		if (view == View.INVENTIONS) graphics.fill(left() + 151, top() + 6, left() + 152, top() + TALL - 6, 0xFFCDB98F);
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
-		if (rocket) {
-			drawRocket(graphics);
+		if (view != View.INVENTIONS) {
+			if (view == View.ROCKET) drawRocket(graphics);
+			else drawSecrets(graphics, view == View.MOON_SECRETS);
 			return;
 		}
 		List<Entry> all = Known.all();
@@ -173,23 +189,25 @@ public class JournalScreen extends Screen {
 			graphics.text(font, line("hover"), x, top() + 160, FAINT, false);
 			graphics.text(font, line("by", entry.inventor()), x, top() + 171, FAINT, false);
 		}
-		List<String> found = new ArrayList<>();
-		all.forEach(e -> found.addAll(e.profile().traits().keySet()));
-		MutableComponent secrets = Component.empty();
-		Rules.get().reactions().forEach(r -> secrets.append(found.contains(r.result()) ? InventionText.trait(r.result()) : Component.literal("???")).append("  "));
-		if (Known.story().moon()) {
-			for (String trait : Rules.get().moonTraits()) {
-				if (Rules.get().ingredients().values().stream().noneMatch(i -> i.containsKey(trait))) secrets.append(found.contains(trait) ? InventionText.trait(trait) : Component.literal("???")).append("  ");
-			}
-		}
 		if (!Known.story().plans()) {
 			Known.story().meteor().ifPresent(pos -> graphics.text(font, PadScreen.line("look", pos.getX(), pos.getZ()), left() + 158, top() + 148, 0xFFB05010, false));
 		}
-		int row = top() + 184;
-		for (var part : font.split(secrets, 176)) {
-			graphics.text(font, part, x, row, SECRET, false);
-			row += 10;
+	}
+
+	/** Half of every secret recipe, and all of it once he has made it. */
+	private void drawSecrets(GuiGraphicsExtractor graphics, boolean moon) {
+		List<Rules.Reaction> all = moon ? Rules.get().moonReactions() : Rules.get().reactions();
+		graphics.text(font, line(moon ? "moon_secret_count" : "secret_count", solved.size(), all.size()), left() + 8, top() + 10, INK, false);
+		int y = top() + 30;
+		for (Rules.Reaction r : all) {
+			boolean done = solved.contains(r.result());
+			graphics.fakeItem(Clues.example(r.lead()), left() + 8, y - 4);
+			Component other = done ? InventionText.trait(r.with()) : Component.literal("???"), result = done ? InventionText.trait(r.result()) : Component.literal("???");
+			graphics.text(font, line(r.lean() ? "clue_lots" : "clue_same", InventionText.trait(r.lead()), other, result), left() + 30, y, done ? SECRET : INK, false);
+			if (done) graphics.fakeItem(Clues.example(r.with()), left() + WIDE - 26, y - 4);
+			y += 19;
 		}
+		graphics.text(font, line("clue_help"), left() + 8, top() + TALL - 19, FAINT, false);
 	}
 
 	/** What each rocket part needs, how to craft it, and his closest material so far. */
@@ -210,11 +228,20 @@ public class JournalScreen extends Screen {
 				needs.append(InventionText.trait(trait).append(" " + level));
 			});
 			graphics.text(font, needs, left() + 54, y + 2, INK, false);
-			if (best != null) {
-				graphics.text(font, PadScreen.line(done ? "good" : "best", InventionText.name(best.profile(), "Material")), left() + 54, y + 13, done ? 0xFF207030 : FAINT, false);
-				MutableComponent has = Component.empty();
-				if (!done) Rules.get().rocket().get(part).keySet().forEach(trait -> has.append(InventionText.trait(trait).append(" " + best.profile().level(trait) + "  ")));
-				graphics.text(font, has, left() + 54, y + 24, FAINT, false);
+			int at = y + 13;
+			if (done) {
+				graphics.text(font, PadScreen.line("good", InventionText.name(best.profile(), "Material")), left() + 54, at, 0xFF207030, false);
+			} else {
+				Clues.Hint hint = Clues.next(Known.all(), part);
+				Object[] words = hint.mix().isEmpty() ? hint.traits().stream().map(InventionText::trait).toArray() : hint.mix().stream().map(p -> InventionText.name(p, "Material")).toArray();
+				for (var text : font.split(PadScreen.line("hint." + hint.key(), words), WIDE - 54 - 46)) {
+					graphics.text(font, text, left() + 54, at, 0xFFA04800, false);
+					at += 10;
+				}
+				int x = left() + WIDE - 24;
+				for (int i = hint.traits().size() - 1; i >= 0; i--, x -= 18) {
+					graphics.fakeItem(hint.mix().isEmpty() ? Clues.example(hint.traits().get(i)) : ModContent.make(ModContent.MATERIAL, hint.mix().get(i), 1), x, y + 10);
+				}
 			}
 			y += 42;
 		}

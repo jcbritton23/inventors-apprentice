@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "inventors_apprentice:starmetal",
+    "F": "inventors_apprentice:flipstone",
+    "B": "inventors_apprentice:blinkstone",
+    "S": "inventors_apprentice:snoozestone",
+    "M": "inventors_apprentice:moon_rock"
+  },
+  "pattern": [
+    "TFT",
+    "BSB",
+    "MMM"
+  ],
+  "result": {
+    "id": "inventors_apprentice:moon_gate",
+    "count": 2
+  }
+}

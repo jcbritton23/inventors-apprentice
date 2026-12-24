@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "inventors_apprentice:block/launch_pad_top",
+    "side": "inventors_apprentice:block/launch_pad_side",
+    "bottom": "inventors_apprentice:block/launch_pad_side"
+  }
+}

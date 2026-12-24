@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "inventors_apprentice:block/invention_block",
+    "tints": [
+      {
+        "type": "inventors_apprentice:invention"
+      }
+    ]
+  }
+}

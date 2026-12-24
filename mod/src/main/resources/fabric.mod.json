@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "inventors_apprentice",
+	"version": "${version}",
+	"name": "Inventor's Apprentice",
+	"description": "Mix ordinary items into materials nobody has seen before, name them, build with them, and invent your way to the moon.",
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["inventorsapprentice.InventorsApprentice"],
+		"client": ["inventorsapprentice.client.InventorsApprenticeClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

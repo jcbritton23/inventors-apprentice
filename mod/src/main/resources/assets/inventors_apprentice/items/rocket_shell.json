@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "inventors_apprentice:block/rocket_shell",
+    "tints": [
+      {
+        "type": "inventors_apprentice:invention"
+      }
+    ]
+  }
+}

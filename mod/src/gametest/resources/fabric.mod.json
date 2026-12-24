@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "inventors_apprentice_test",
+  "version": "1.0.0",
+  "name": "Inventor's Apprentice tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "inventorsapprentice.test.LabTests",
+      "inventorsapprentice.test.PowerTests"
+    ],
+    "fabric-client-gametest": [
+      "inventorsapprentice.test.FirstMinutes",
+      "inventorsapprentice.test.MoonLife",
+      "inventorsapprentice.test.MoonTrip",
+      "inventorsapprentice.test.LabScreenshots",
+      "inventorsapprentice.test.JumpInRealGame",
+      "inventorsapprentice.test.FindMaterials"
+    ]
+  }
+}

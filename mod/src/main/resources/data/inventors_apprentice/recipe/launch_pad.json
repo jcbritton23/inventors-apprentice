@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "C": "minecraft:cobblestone"
+  },
+  "pattern": [
+    "III",
+    "CRC",
+    "CCC"
+  ],
+  "result": {
+    "id": "inventors_apprentice:launch_pad"
+  }
+}

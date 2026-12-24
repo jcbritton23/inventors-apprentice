@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "clear=false": {
+      "model": "inventors_apprentice:block/invention_block"
+    },
+    "clear=true": {
+      "model": "inventors_apprentice:block/invention_block_clear"
+    }
+  }
+}

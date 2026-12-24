@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": "inventors_apprentice:flipstone",
+    "B": "inventors_apprentice:blinkstone",
+    "S": "inventors_apprentice:snoozestone",
+    "M": "inventors_apprentice:moon_rock",
+    "L": "inventors_apprentice:lab"
+  },
+  "pattern": [
+    "FBS",
+    "MLM",
+    "MMM"
+  ],
+  "result": {
+    "id": "inventors_apprentice:moon_lab"
+  }
+}

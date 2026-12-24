@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 7,
+  "targets": [
+    {
+      "state": "inventors_apprentice:blinkstone",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "inventors_apprentice:moon_ground"
+      }
+    }
+  ]
+}

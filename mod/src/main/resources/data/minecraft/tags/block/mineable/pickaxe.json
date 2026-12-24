@@ -1,0 +1,23 @@
+{
+  "values": [
+    "inventors_apprentice:fizzstone",
+    "inventors_apprentice:chimestone",
+    "inventors_apprentice:emberglass",
+    "inventors_apprentice:invention_block",
+    "inventors_apprentice:lab",
+    "inventors_apprentice:rocket_shell",
+    "inventors_apprentice:rocket_hull",
+    "inventors_apprentice:rocket_engine",
+    "inventors_apprentice:rocket_fuel_tank",
+    "inventors_apprentice:rocket_window",
+    "inventors_apprentice:moon_rock",
+    "inventors_apprentice:launch_pad",
+    "inventors_apprentice:flipstone",
+    "inventors_apprentice:blinkstone",
+    "inventors_apprentice:snoozestone",
+    "inventors_apprentice:starmetal",
+    "inventors_apprentice:space_capsule",
+    "inventors_apprentice:moon_lab",
+    "inventors_apprentice:moon_gate"
+  ]
+}

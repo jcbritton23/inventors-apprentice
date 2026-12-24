@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "#minecraft:wool",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "W ",
+    "WW",
+    "PP"
+  ],
+  "result": {
+    "id": "inventors_apprentice:seat"
+  }
+}

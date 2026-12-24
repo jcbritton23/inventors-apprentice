@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:cobblestone",
+    "T": "minecraft:torch",
+    "X": "minecraft:crafting_table"
+  },
+  "pattern": [
+    " T ",
+    "CXC",
+    "CCC"
+  ],
+  "result": {
+    "id": "inventors_apprentice:lab"
+  }
+}

@@ -1,0 +1,239 @@
+package inventorsapprentice.client;
+
+import inventorsapprentice.content.InventionText;
+import inventorsapprentice.content.ModContent;
+import inventorsapprentice.journal.Entry;
+import inventorsapprentice.journal.Known;
+import inventorsapprentice.rules.Profile;
+import inventorsapprentice.rules.Rules;
+import java.util.ArrayList;
+import inventorsapprentice.lab.LabMenu;
+import inventorsapprentice.moon.Launches;
+import java.util.stream.Stream;
+import inventorsapprentice.moon.MoonContent;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.core.BlockPos;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
+
+/** Everything invented in this world: names, traits, and how to make each one again. */
+public class JournalScreen extends Screen {
+	private static final int WIDE = 340, TALL = 216, ROWS = 7, PAPER = 0xFFEFE3C4, INK = 0xFF3A2A1C, FAINT = 0xFF8A7558, SECRET = 0xFF9020B0;
+	private int page;
+	private static final Map<String, String> SHAPES = Map.of("hull", "MMMM MMMM", "engine", "MMMMRMM M", "fuel_tank", "MM MM MM ", "window", " M MMM M ");
+	private boolean rocket;
+	private String chosen = "";
+	private NameTag tag;
+	private List<Entry> shown = List.of();
+	private final List<Button> rows = new ArrayList<>();
+
+	public JournalScreen() {
+		super(line("journal"));
+	}
+
+	private static Component line(String key, Object... values) {
+		return Component.translatable("lab.inventors_apprentice." + key, values);
+	}
+
+	private int left() {
+		return (width - WIDE) / 2;
+	}
+
+	private int top() {
+		return (height - TALL) / 2;
+	}
+
+	private Entry chosen() {
+		return Known.all().stream().filter(e -> e.key().equals(chosen)).findFirst().orElse(null);
+	}
+
+	@Override
+	protected void init() {
+		if (Known.story().plans()) addRenderableWidget(Button.builder(PadScreen.line(rocket ? "inventions" : "rocket"), b -> {
+			rocket = !rocket;
+			rebuildWidgets();
+		}).bounds(left() + WIDE - 76, top() + 4, 70, 18).build());
+		addRenderableWidget(Button.builder(Tips.line("help"), b -> minecraft.gui.setScreen(new HelpScreen())).bounds(left() + WIDE - 120, top() + 4, 40, 18).build());
+		if (minecraft.player != null && MoonContent.onMoon(minecraft.player)) {
+			addRenderableWidget(Button.builder(PadScreen.line("call_home"), b -> {
+				ClientPlayNetworking.send(new Launches.Press(BlockPos.ZERO, Launches.CALL_HOME));
+				onClose();
+			}).bounds(left() + WIDE - 194, top() + 4, 70, 18).build());
+		}
+		List<Entry> all = Known.all();
+		shown = all;
+		rows.clear();
+		if (rocket) all = List.of();
+		if (chosen.isEmpty() && !all.isEmpty()) chosen = all.getFirst().key();
+		int pages = Math.max(1, (all.size() + ROWS - 1) / ROWS);
+		page = Math.clamp(page, 0, pages - 1);
+		for (int i = 0; i < ROWS && page * ROWS + i < all.size(); i++) {
+			Entry entry = all.get(page * ROWS + i);
+			rows.add(addRenderableWidget(Button.builder(InventionText.name(entry.profile(), "Material"), b -> {
+				chosen = entry.key();
+				rebuildWidgets();
+			}).bounds(left() + 28, top() + 26 + i * 22, 118, 20).build()));
+		}
+		if (pages > 1) {
+			addRenderableWidget(Button.builder(Component.literal("<"), b -> turn(-1)).bounds(left() + 28, top() + 184, 20, 20).build());
+			addRenderableWidget(Button.builder(Component.literal(">"), b -> turn(1)).bounds(left() + 126, top() + 184, 20, 20).build());
+		}
+		tag = new NameTag(font, left() + 158, top() + 27);
+		tag.widgets().forEach(this::addRenderableWidget);
+		tag.show(rocket ? null : chosen());
+		if (rocket) tag.widgets().forEach(this::removeWidget);
+	}
+
+	private void turn(int by) {
+		page += by;
+		rebuildWidgets();
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		tag.tick();
+		List<Entry> now = Known.all();
+		if (rocket || now.equals(shown)) return;
+		shown = now;
+		for (int i = 0; i < rows.size(); i++) rows.get(i).setMessage(InventionText.name(now.get(page * ROWS + i).profile(), "Material"));
+	}
+
+	@Override
+	public void removed() {
+		tag.flush();
+		super.removed();
+	}
+
+	@Override
+	public boolean isPauseScreen() {
+		return false;
+	}
+
+	@Override
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		graphics.fill(left() - 4, top() - 4, left() + WIDE + 4, top() + TALL + 4, 0xFF5A3A24);
+		graphics.fill(left(), top(), left() + WIDE, top() + TALL, PAPER);
+		if (!rocket) graphics.fill(left() + 151, top() + 6, left() + 152, top() + TALL - 6, 0xFFCDB98F);
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		if (rocket) {
+			drawRocket(graphics);
+			return;
+		}
+		List<Entry> all = Known.all();
+		graphics.text(font, title, left() + 8, top() + 10, INK, false);
+		if (all.isEmpty()) graphics.text(font, line("none"), left() + 8, top() + 32, FAINT, false);
+		for (int i = 0; i < ROWS && page * ROWS + i < all.size(); i++) {
+			graphics.fakeItem(ModContent.make(ModContent.MATERIAL, all.get(page * ROWS + i).profile(), 1), left() + 8, top() + 28 + i * 22);
+		}
+		graphics.text(font, line("count", all.size()), left() + 54, top() + 190, FAINT, false);
+		tag.drawPaint(graphics);
+		int x = left() + 158, y = top() + 52;
+		Entry entry = chosen();
+		if (entry != null) {
+			Profile profile = entry.profile();
+			Forms.row(graphics, font, left() + WIDE - 72, top() + 50, profile);
+			for (String trait : profile.traits().keySet()) {
+				boolean secret = Stream.of(Rules.get().reactions(), Rules.get().moonReactions()).flatMap(List::stream).anyMatch(r -> r.result().equals(trait));
+				graphics.text(font, InventionText.trait(trait).append(" " + profile.level(trait)), x, y, secret ? SECRET : INK, false);
+				if (graphics.mouseX() >= x && graphics.mouseX() < x + 105 && graphics.mouseY() >= y - 1 && graphics.mouseY() < y + 10) {
+					graphics.setTooltipForNextFrame(font.split(Component.translatable("about.inventors_apprentice." + trait), 210), graphics.mouseX(), graphics.mouseY());
+				}
+				y += 11;
+			}
+			graphics.text(font, line("uses", profile.uses()), x, y, INK, false);
+			y += 11;
+			if (!profile.quirk().isEmpty()) {
+				graphics.text(font, line("quirk", profile.quirk()), x, y, SECRET, false);
+				y += 11;
+			}
+			y += 4;
+			graphics.text(font, line("how"), x, y, FAINT, false);
+			y += 11;
+			for (String recipe : entry.recipes().stream().limit(3).toList()) {
+				for (var part : font.split(recipe(recipe), 174)) {
+					if (y > top() + 138) break;
+					graphics.text(font, part, x, y, INK, false);
+					y += 10;
+				}
+			}
+			graphics.text(font, line("hover"), x, top() + 160, FAINT, false);
+			graphics.text(font, line("by", entry.inventor()), x, top() + 171, FAINT, false);
+		}
+		List<String> found = new ArrayList<>();
+		all.forEach(e -> found.addAll(e.profile().traits().keySet()));
+		MutableComponent secrets = Component.empty();
+		Rules.get().reactions().forEach(r -> secrets.append(found.contains(r.result()) ? InventionText.trait(r.result()) : Component.literal("???")).append("  "));
+		if (Known.story().moon()) {
+			for (String trait : Rules.get().moonTraits()) {
+				if (Rules.get().ingredients().values().stream().noneMatch(i -> i.containsKey(trait))) secrets.append(found.contains(trait) ? InventionText.trait(trait) : Component.literal("???")).append("  ");
+			}
+		}
+		if (!Known.story().plans()) {
+			Known.story().meteor().ifPresent(pos -> graphics.text(font, PadScreen.line("look", pos.getX(), pos.getZ()), left() + 158, top() + 148, 0xFFB05010, false));
+		}
+		int row = top() + 184;
+		for (var part : font.split(secrets, 176)) {
+			graphics.text(font, part, x, row, SECRET, false);
+			row += 10;
+		}
+	}
+
+	/** What each rocket part needs, how to craft it, and his closest material so far. */
+	private void drawRocket(GuiGraphicsExtractor graphics) {
+		graphics.text(font, PadScreen.line("parts"), left() + 8, top() + 10, INK, false);
+		int y = top() + 30;
+		for (String part : MoonContent.parts().keySet()) {
+			Entry best = Known.all().stream().min(Comparator.comparingInt(e -> MoonContent.shortBy(e.profile(), part))).orElse(null);
+			boolean done = best != null && MoonContent.qualifies(best.profile(), part);
+			for (int i = 0; i < 9; i++) {
+				char c = SHAPES.get(part).charAt(i);
+				int x = left() + 10 + i % 3 * 12, at = y + i / 3 * 12;
+				graphics.fill(x, at, x + 11, at + 11, c == 'M' ? done ? 0xFF000000 | Known.color(best.profile()) : 0xFFB8A078 : c == 'R' ? 0xFFC02020 : 0xFFDDCDA6);
+			}
+			MutableComponent needs = Component.empty().append(PadScreen.line(part)).append(": ");
+			Rules.get().rocket().get(part).forEach((trait, level) -> {
+				if (needs.getSiblings().size() > 2) needs.append(", ");
+				needs.append(InventionText.trait(trait).append(" " + level));
+			});
+			graphics.text(font, needs, left() + 54, y + 2, INK, false);
+			if (best != null) {
+				graphics.text(font, PadScreen.line(done ? "good" : "best", InventionText.name(best.profile(), "Material")), left() + 54, y + 13, done ? 0xFF207030 : FAINT, false);
+				MutableComponent has = Component.empty();
+				if (!done) Rules.get().rocket().get(part).keySet().forEach(trait -> has.append(InventionText.trait(trait).append(" " + best.profile().level(trait) + "  ")));
+				graphics.text(font, has, left() + 54, y + 24, FAINT, false);
+			}
+			y += 42;
+		}
+		graphics.text(font, PadScreen.line("redstone"), left() + 8, top() + TALL - 14, FAINT, false);
+	}
+
+	/** Turns "2*minecraft:redstone+1*@bouncy=60" into "2 Redstone Dust + 1 Bouncy Material". */
+	private static Component recipe(String recipe) {
+		MutableComponent text = Component.empty();
+		boolean moon = recipe.startsWith(LabMenu.MOON_RECIPE);
+		if (moon) recipe = recipe.substring(LabMenu.MOON_RECIPE.length());
+		for (String part : recipe.split("\\+")) {
+			int star = part.indexOf('*');
+			String id = part.substring(star + 1);
+			if (!text.getSiblings().isEmpty()) text.append(" + ");
+			text.append(part.substring(0, star) + " ");
+			text.append(id.startsWith("@") ? InventionText.name(Profile.parse(id.substring(1)), "Material")
+					: BuiltInRegistries.ITEM.getValue(Identifier.parse(id)).getDefaultInstance().getHoverName());
+		}
+		return moon ? text.append(" (").append(Component.translatable("block.inventors_apprentice.moon_lab")).append(")") : text;
+	}
+}

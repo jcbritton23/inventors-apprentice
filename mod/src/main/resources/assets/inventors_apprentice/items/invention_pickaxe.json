@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "inventors_apprentice:item/invention_pickaxe",
+    "tints": [
+      {
+        "type": "inventors_apprentice:invention"
+      }
+    ]
+  }
+}

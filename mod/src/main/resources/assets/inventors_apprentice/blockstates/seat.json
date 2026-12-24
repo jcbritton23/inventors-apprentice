@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "inventors_apprentice:block/seat"
+    },
+    "facing=east": {
+      "model": "inventors_apprentice:block/seat",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "inventors_apprentice:block/seat",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "inventors_apprentice:block/seat",
+      "y": 270
+    }
+  }
+}

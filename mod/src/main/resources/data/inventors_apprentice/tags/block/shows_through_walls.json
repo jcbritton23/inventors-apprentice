@@ -1,0 +1,15 @@
+{
+  "values": [
+    {
+      "id": "#c:ores",
+      "required": false
+    },
+    "inventors_apprentice:fizzstone",
+    "inventors_apprentice:chimestone",
+    "inventors_apprentice:emberglass",
+    "inventors_apprentice:flipstone",
+    "inventors_apprentice:blinkstone",
+    "inventors_apprentice:snoozestone",
+    "inventors_apprentice:starmetal"
+  ]
+}

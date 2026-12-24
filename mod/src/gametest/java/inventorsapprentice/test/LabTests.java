@@ -52,35 +52,6 @@ public class LabTests {
 				.map(r -> r.value().assemble(input)).orElse(ItemStack.EMPTY);
 	}
 
-	@GameTest(maxTicks = 60)
-	public void almostSaysWhichSide(GameTestHelper test) {
-		LabMenu menu = open(test, test.makeMockPlayer(GameType.SURVIVAL));
-		menu.getSlot(0).set(new ItemStack(Items.GUNPOWDER));
-		menu.getSlot(1).set(new ItemStack(Items.TORCH));
-		menu.clickMenuButton(null, LabMenu.MIX_BUTTON);
-		test.runAfterDelay(30, () -> {
-			check(test, menu.lastResult() == LabMenu.MORE_LEFT, "should ask for more gunpowder, was " + menu.lastResult());
-			test.succeed();
-		});
-	}
-
-	@GameTest
-	public void theHintIsAlwaysRight(GameTestHelper test) {
-		var all = Rules.get().ingredients().values().stream().map(Profile::new).toList();
-		int hints = 0;
-		for (boolean moon : new boolean[] {false, true}) for (Profile a : all) for (Profile b : all) for (int x = 1; x <= 4; x++) for (int y = 1; y <= 4; y++) {
-			var mixed = Mixer.mix(a, x, b, y, moon);
-			int side = mixed.almost() ? Mixer.nudge(a, x, b, y, moon) : 0;
-			if (side == 0) continue;
-			hints++;
-			boolean works = false;
-			for (int i = 1; i <= 4; i++) for (int j = 1; j <= 4; j++) if (side < 0 ? i * y > x * j : i * y < x * j) works |= !Mixer.mix(a, i, b, j, moon).reaction().isEmpty();
-			check(test, works, "bad hint for " + a.key() + " x" + x + " and " + b.key() + " x" + y);
-		}
-		check(test, hints > 100, "expected plenty of hints, got " + hints);
-		test.succeed();
-	}
-
 	/** Does exactly what the Rocket page says, with the ingredient it pictures. */
 	@GameTest
 	public void rocketHintsReallyWork(GameTestHelper test) {
@@ -94,20 +65,6 @@ public class LabTests {
 				made.add(new Entry(Mixer.mix(a, hint.mix().isEmpty() ? 1 : 2, b, 1).profile().key(), "", -1, "Tester", List.of()));
 			}
 			check(test, Clues.next(made, part) == null, "the hints never made a " + part + ": " + made);
-		}
-		test.succeed();
-	}
-
-	/** With the pictured ingredients, every clue can be finished: two to one for lots, one to one for the same. */
-	@GameTest
-	public void secretCluesAreTrue(GameTestHelper test) {
-		for (boolean moon : new boolean[] {false, true}) for (Rules.Reaction r : moon ? Rules.get().moonReactions() : Rules.get().reactions()) {
-			int lots = r.lean() ? 2 : 1;
-			var mixed = Mixer.mix(ModContent.ingredient(Clues.example(r.lead())), lots, ModContent.ingredient(Clues.example(r.with())), 1, moon);
-			check(test, mixed.reaction().equals(r.result()), "clue for " + r.result() + " gives " + mixed.reaction());
-			String recipe = (moon ? LabMenu.MOON_RECIPE : "") + lots + "*" + BuiltInRegistries.ITEM.getKey(Clues.example(r.lead()).getItem()) + "+1*" + BuiltInRegistries.ITEM.getKey(Clues.example(r.with()).getItem());
-			List<Entry> made = List.of(new Entry(mixed.profile().key(), "", -1, "Tester", List.of(recipe)));
-			check(test, Clues.solved(made, moon).equals(java.util.Set.of(r.result())) && Clues.solved(made, !moon).isEmpty(), "should count as solved: " + recipe);
 		}
 		test.succeed();
 	}
@@ -136,14 +93,15 @@ public class LabTests {
 	}
 
 	@GameTest(maxTicks = 60)
-	public void secretReaction(GameTestHelper test) {
+	public void theFirstMixGivesABonus(GameTestHelper test) {
 		LabMenu menu = open(test, test.makeMockPlayer(GameType.SURVIVAL));
-		menu.getSlot(0).set(new ItemStack(Items.REDSTONE, 2));
-		menu.getSlot(1).set(new ItemStack(Items.WOOL.asList().get(5)));
+		menu.getSlot(0).set(new ItemStack(Items.GUNPOWDER, 2));
+		menu.getSlot(1).set(new ItemStack(Items.TORCH));
 		menu.clickMenuButton(null, LabMenu.MIX_BUTTON);
 		test.runAfterDelay(30, () -> {
-			check(test, menu.lastResult() == LabMenu.REACTION, "should be a reaction, was " + menu.lastResult());
-			check(test, menu.getSlot(2).getItem().get(ModContent.PROFILE).level("magnetic") > 0, "should be magnetic");
+			Profile made = menu.getSlot(2).getItem().get(ModContent.PROFILE);
+			check(test, menu.lastResult() == LabMenu.BONUS && menu.bonus().equals("firework"), "should get a firework bonus, was " + menu.lastResult());
+			check(test, made.level("firework") == 2 && made.level("explosive") == 2, "should keep its own power too: " + made);
 			test.succeed();
 		});
 	}

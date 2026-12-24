@@ -1,5 +1,5 @@
 {
-  "rulesVersion": 1,
+  "rulesVersion": 2,
   "step": 10,
   "minPoints": 20,
   "maxPoints": 100,
@@ -7,457 +7,46 @@
   "powerCap": 180,
   "meltdownAbove": 260,
   "maxAmount": 4,
-  "levels": {
-    "1": 20,
-    "2": 50,
-    "3": 80
-  },
-  "weightsPercent": {
-    "1:1": [
-      75,
-      75
-    ],
-    "2:1": [
-      90,
-      50
-    ],
-    "3:1": [
-      100,
-      35
-    ],
-    "4:1": [
-      100,
-      25
-    ],
-    "3:2": [
-      85,
-      60
-    ],
-    "4:3": [
-      80,
-      70
-    ]
-  },
-  "batch": {
-    "perRawItem": 4,
-    "perInvention": 1
-  },
+  "levels": {"1": 20, "2": 50, "3": 80},
+  "weightsPercent": {"1:1": [75, 75], "2:1": [90, 50], "3:1": [100, 35], "4:1": [100, 25], "3:2": [85, 60], "4:3": [80, 70]},
+  "batch": {"perRawItem": 4, "perInvention": 1},
   "quirkOneIn": 10,
-  "quirks": [
-    "moos when used",
-    "hiccups bubbles",
-    "smells like cake",
-    "leaves flower petals",
-    "squeaks",
-    "tiny confetti pop",
-    "sneezes",
-    "hums a tune"
-  ],
-  "traits": {
-    "base": [
-      "tough",
-      "bouncy",
-      "glowing",
-      "electric",
-      "floaty",
-      "slippery",
-      "heat_proof",
-      "see_through",
-      "explosive",
-      "echo"
-    ],
-    "secret": [
-      "magnetic",
-      "speedy",
-      "disco",
-      "firework",
-      "stormy",
-      "frosty",
-      "ghostly",
-      "thumpy"
-    ],
-    "moon": [
-      "flippy",
-      "phasing",
-      "slow_mo"
-    ],
-    "moonSecret": [
-      "giant",
-      "shrinky",
-      "clucky"
-    ]
-  },
-  "traitColors": {
-    "tough": "8C8C94",
-    "bouncy": "5FD35F",
-    "glowing": "FFD84A",
-    "electric": "4AA8FF",
-    "floaty": "DDEBFF",
-    "slippery": "7FE0E8",
-    "heat_proof": "E8602C",
-    "see_through": "C8F4F0",
-    "explosive": "D93A3A",
-    "echo": "3C7C8C",
-    "magnetic": "B03060",
-    "speedy": "40F0B0",
-    "disco": "F050D0",
-    "firework": "FF9030",
-    "stormy": "5060A0",
-    "frosty": "A8D8FF",
-    "ghostly": "B8A8E0",
-    "thumpy": "7A5230",
-    "flippy": "9A5CFF",
-    "phasing": "30D8C0",
-    "slow_mo": "6A78C8",
-    "giant": "C08A30",
-    "shrinky": "FF9AC0",
-    "clucky": "FFF2C0"
-  },
-  "alsoAccept": {
-    "minecraft:wool": "minecraft:white_wool",
-    "minecraft:stone_tool_materials": "minecraft:cobblestone"
-  },
+  "quirks": ["moos when used", "hiccups bubbles", "smells like cake", "leaves flower petals", "squeaks", "tiny confetti pop", "sneezes", "hums a tune"],
+  "bonus": {"oneIn": 4, "moonOneIn": 2, "points": 50, "salt": "5"},
+  "traits": {"base": ["tough", "bouncy", "glowing", "electric", "floaty", "slippery", "heat_proof", "see_through", "explosive", "echo"], "secret": ["magnetic", "speedy", "disco", "firework", "stormy", "frosty", "ghostly", "thumpy"], "moon": ["flippy", "phasing", "slow_mo"], "moonSecret": ["giant", "shrinky", "clucky"]},
+  "traitColors": {"tough": "8C8C94", "bouncy": "5FD35F", "glowing": "FFD84A", "electric": "4AA8FF", "floaty": "DDEBFF", "slippery": "7FE0E8", "heat_proof": "E8602C", "see_through": "C8F4F0", "explosive": "D93A3A", "echo": "3C7C8C", "magnetic": "B03060", "speedy": "40F0B0", "disco": "F050D0", "firework": "FF9030", "stormy": "5060A0", "frosty": "A8D8FF", "ghostly": "B8A8E0", "thumpy": "7A5230", "flippy": "9A5CFF", "phasing": "30D8C0", "slow_mo": "6A78C8", "giant": "C08A30", "shrinky": "FF9AC0", "clucky": "FFF2C0"},
+  "alsoAccept": {"minecraft:wool": "minecraft:white_wool", "minecraft:stone_tool_materials": "minecraft:cobblestone"},
   "ingredients": {
-    "minecraft:cobblestone": {
-      "tier": "easy",
-      "traits": {
-        "tough": 60
-      }
-    },
-    "minecraft:white_wool": {
-      "tier": "easy",
-      "traits": {
-        "bouncy": 60
-      }
-    },
-    "minecraft:torch": {
-      "tier": "easy",
-      "traits": {
-        "glowing": 60
-      }
-    },
-    "minecraft:redstone": {
-      "tier": "easy",
-      "traits": {
-        "electric": 60
-      }
-    },
-    "minecraft:feather": {
-      "tier": "easy",
-      "traits": {
-        "floaty": 60
-      }
-    },
-    "minecraft:cod": {
-      "tier": "easy",
-      "traits": {
-        "slippery": 60
-      }
-    },
-    "minecraft:brick": {
-      "tier": "easy",
-      "traits": {
-        "heat_proof": 60
-      }
-    },
-    "minecraft:glass": {
-      "tier": "easy",
-      "traits": {
-        "see_through": 60
-      }
-    },
-    "minecraft:gunpowder": {
-      "tier": "easy",
-      "traits": {
-        "explosive": 60
-      }
-    },
-    "minecraft:note_block": {
-      "tier": "easy",
-      "traits": {
-        "echo": 60
-      }
-    },
-    "minecraft:iron_ingot": {
-      "tier": "strong",
-      "traits": {
-        "tough": 80
-      }
-    },
-    "minecraft:obsidian": {
-      "tier": "strong",
-      "traits": {
-        "tough": 100
-      }
-    },
-    "minecraft:slime_ball": {
-      "tier": "strong",
-      "traits": {
-        "bouncy": 90
-      }
-    },
-    "minecraft:glowstone": {
-      "tier": "strong",
-      "traits": {
-        "glowing": 90
-      }
-    },
-    "minecraft:phantom_membrane": {
-      "tier": "strong",
-      "traits": {
-        "floaty": 90
-      }
-    },
-    "minecraft:blue_ice": {
-      "tier": "strong",
-      "traits": {
-        "slippery": 90
-      }
-    },
-    "minecraft:magma_block": {
-      "tier": "strong",
-      "traits": {
-        "heat_proof": 90
-      }
-    },
-    "minecraft:tnt": {
-      "tier": "strong",
-      "traits": {
-        "explosive": 90
-      }
-    },
-    "minecraft:echo_shard": {
-      "tier": "strong",
-      "traits": {
-        "echo": 90
-      }
-    },
-    "inventors_apprentice:fizzstone": {
-      "tier": "new",
-      "traits": {
-        "electric": 90
-      }
-    },
-    "inventors_apprentice:cloudwool": {
-      "tier": "new",
-      "traits": {
-        "floaty": 90,
-        "bouncy": 30
-      }
-    },
-    "inventors_apprentice:chimestone": {
-      "tier": "new",
-      "traits": {
-        "echo": 90,
-        "glowing": 30
-      }
-    },
-    "inventors_apprentice:emberglass": {
-      "tier": "new",
-      "traits": {
-        "see_through": 80,
-        "heat_proof": 60
-      }
-    },
-    "inventors_apprentice:flipstone": {
-      "tier": "moon",
-      "traits": {
-        "flippy": 90
-      }
-    },
-    "inventors_apprentice:blinkstone": {
-      "tier": "moon",
-      "traits": {
-        "phasing": 90
-      }
-    },
-    "inventors_apprentice:snoozestone": {
-      "tier": "moon",
-      "traits": {
-        "slow_mo": 90
-      }
-    },
-    "inventors_apprentice:starmetal": {
-      "tier": "moon",
-      "traits": {
-        "tough": 80,
-        "flippy": 30
-      }
-    },
-    "inventors_apprentice:moon_dust": {
-      "tier": "moon",
-      "traits": {
-        "floaty": 60
-      }
-    },
-    "inventors_apprentice:moon_rock": {
-      "tier": "moon",
-      "traits": {
-        "tough": 80
-      }
-    }
+    "minecraft:cobblestone": {"tier": "easy", "traits": {"tough": 60}},
+    "minecraft:white_wool": {"tier": "easy", "traits": {"bouncy": 60}},
+    "minecraft:torch": {"tier": "easy", "traits": {"glowing": 60}},
+    "minecraft:redstone": {"tier": "easy", "traits": {"electric": 60}},
+    "minecraft:feather": {"tier": "easy", "traits": {"floaty": 60}},
+    "minecraft:cod": {"tier": "easy", "traits": {"slippery": 60}},
+    "minecraft:brick": {"tier": "easy", "traits": {"heat_proof": 60}},
+    "minecraft:glass": {"tier": "easy", "traits": {"see_through": 60}},
+    "minecraft:gunpowder": {"tier": "easy", "traits": {"explosive": 60}},
+    "minecraft:note_block": {"tier": "easy", "traits": {"echo": 60}},
+    "minecraft:iron_ingot": {"tier": "strong", "traits": {"tough": 80}},
+    "minecraft:obsidian": {"tier": "strong", "traits": {"tough": 100}},
+    "minecraft:slime_ball": {"tier": "strong", "traits": {"bouncy": 90}},
+    "minecraft:glowstone": {"tier": "strong", "traits": {"glowing": 90}},
+    "minecraft:phantom_membrane": {"tier": "strong", "traits": {"floaty": 90}},
+    "minecraft:blue_ice": {"tier": "strong", "traits": {"slippery": 90}},
+    "minecraft:magma_block": {"tier": "strong", "traits": {"heat_proof": 90}},
+    "minecraft:tnt": {"tier": "strong", "traits": {"explosive": 90}},
+    "minecraft:echo_shard": {"tier": "strong", "traits": {"echo": 90}},
+    "inventors_apprentice:fizzstone": {"tier": "new", "traits": {"electric": 90}},
+    "inventors_apprentice:cloudwool": {"tier": "new", "traits": {"floaty": 90, "bouncy": 30}},
+    "inventors_apprentice:chimestone": {"tier": "new", "traits": {"echo": 90, "glowing": 30}},
+    "inventors_apprentice:emberglass": {"tier": "new", "traits": {"see_through": 80, "heat_proof": 60}},
+    "inventors_apprentice:flipstone": {"tier": "moon", "traits": {"flippy": 90}},
+    "inventors_apprentice:blinkstone": {"tier": "moon", "traits": {"phasing": 90}},
+    "inventors_apprentice:snoozestone": {"tier": "moon", "traits": {"slow_mo": 90}},
+    "inventors_apprentice:starmetal": {"tier": "moon", "traits": {"tough": 80, "flippy": 30}},
+    "inventors_apprentice:moon_dust": {"tier": "moon", "traits": {"floaty": 60}},
+    "inventors_apprentice:moon_rock": {"tier": "moon", "traits": {"tough": 80}}
   },
-  "reactions": [
-    {
-      "result": "magnetic",
-      "lead": "electric",
-      "with": "bouncy",
-      "kind": "lean"
-    },
-    {
-      "result": "speedy",
-      "lead": "floaty",
-      "with": "slippery",
-      "kind": "balanced"
-    },
-    {
-      "result": "disco",
-      "lead": "glowing",
-      "with": "echo",
-      "kind": "balanced"
-    },
-    {
-      "result": "firework",
-      "lead": "explosive",
-      "with": "glowing",
-      "kind": "lean"
-    },
-    {
-      "result": "stormy",
-      "lead": "electric",
-      "with": "floaty",
-      "kind": "lean"
-    },
-    {
-      "result": "frosty",
-      "lead": "heat_proof",
-      "with": "slippery",
-      "kind": "balanced"
-    },
-    {
-      "result": "ghostly",
-      "lead": "see_through",
-      "with": "echo",
-      "kind": "lean"
-    },
-    {
-      "result": "thumpy",
-      "lead": "tough",
-      "with": "echo",
-      "kind": "lean"
-    }
-  ],
-  "reactionKinds": {
-    "lean": {
-      "leadMin": 50,
-      "withMin": 30,
-      "gapMin": 20
-    },
-    "balanced": {
-      "bothMin": 40,
-      "gapMax": 10
-    }
-  },
-  "rocket": {
-    "hull": {
-      "heat_proof": 3,
-      "floaty": 2
-    },
-    "engine": {
-      "explosive": 2,
-      "tough": 3
-    },
-    "fuel_tank": {
-      "tough": 2
-    },
-    "window": {
-      "see_through": 2,
-      "tough": 1
-    }
-  },
-  "moonReactions": [
-    {
-      "result": "clucky",
-      "lead": "electric",
-      "with": "bouncy",
-      "kind": "lean"
-    },
-    {
-      "result": "phasing",
-      "lead": "floaty",
-      "with": "slippery",
-      "kind": "balanced"
-    },
-    {
-      "result": "slow_mo",
-      "lead": "glowing",
-      "with": "echo",
-      "kind": "balanced"
-    },
-    {
-      "result": "flippy",
-      "lead": "explosive",
-      "with": "glowing",
-      "kind": "lean"
-    },
-    {
-      "result": "speedy",
-      "lead": "electric",
-      "with": "floaty",
-      "kind": "lean"
-    },
-    {
-      "result": "stormy",
-      "lead": "heat_proof",
-      "with": "slippery",
-      "kind": "balanced"
-    },
-    {
-      "result": "shrinky",
-      "lead": "see_through",
-      "with": "echo",
-      "kind": "lean"
-    },
-    {
-      "result": "giant",
-      "lead": "tough",
-      "with": "echo",
-      "kind": "lean"
-    }
-  ],
-  "surroundings": {
-    "minecraft:water": {
-      "slippery": 60
-    },
-    "minecraft:lava": {
-      "explosive": 60
-    },
-    "minecraft:ice": {
-      "slippery": 60
-    },
-    "minecraft:packed_ice": {
-      "slippery": 60
-    },
-    "minecraft:campfire": {
-      "heat_proof": 60
-    },
-    "minecraft:slime_block": {
-      "bouncy": 90
-    },
-    "minecraft:redstone_block": {
-      "electric": 90
-    },
-    "minecraft:redstone_wire": {
-      "electric": 60
-    },
-    "minecraft:lightning_rod": {
-      "electric": 60
-    },
-    "minecraft:bell": {
-      "echo": 60
-    },
-    "minecraft:jukebox": {
-      "echo": 60
-    }
-  }
+  "rocket": {"hull": {"heat_proof": 3, "floaty": 2}, "engine": {"explosive": 2, "tough": 3}, "fuel_tank": {"tough": 2}, "window": {"see_through": 2, "tough": 1}},
+  "surroundings": {"minecraft:water": {"slippery": 60}, "minecraft:lava": {"explosive": 60}, "minecraft:ice": {"slippery": 60}, "minecraft:packed_ice": {"slippery": 60}, "minecraft:campfire": {"heat_proof": 60}, "minecraft:slime_block": {"bouncy": 90}, "minecraft:redstone_block": {"electric": 90}, "minecraft:redstone_wire": {"electric": 60}, "minecraft:lightning_rod": {"electric": 60}, "minecraft:bell": {"echo": 60}, "minecraft:jukebox": {"echo": 60}}
 }

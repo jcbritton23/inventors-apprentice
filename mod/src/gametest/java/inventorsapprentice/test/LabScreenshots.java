@@ -69,8 +69,8 @@ public class LabScreenshots implements FabricClientGameTest {
 				BlockPos lab = player.blockPosition().offset(-1, 0, 1);
 				player.level().setBlockAndUpdate(lab, ModContent.LAB.defaultBlockState());
 				player.openMenu(ModContent.LAB.defaultBlockState().getMenuProvider(player.level(), lab));
-				player.containerMenu.getSlot(0).set(new ItemStack(Items.REDSTONE, 2));
-				player.containerMenu.getSlot(1).set(new ItemStack(Items.WOOL.asList().get(5), 1));
+				player.containerMenu.getSlot(0).set(new ItemStack(Items.GUNPOWDER, 2));
+				player.containerMenu.getSlot(1).set(new ItemStack(Items.TORCH, 1));
 			});
 			context.waitForScreen(LabScreen.class);
 			context.waitTicks(10);
@@ -80,8 +80,8 @@ public class LabScreenshots implements FabricClientGameTest {
 			context.takeScreenshot("3_lab_mixing");
 			context.waitTicks(30);
 			boolean reacted = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().containerMenu instanceof LabMenu menu
-					&& menu.lastResult() == LabMenu.REACTION && menu.getSlot(2).getItem().getCount() == 12);
-			if (!reacted) throw new AssertionError("Clicking Mix did not make 12 of a secret material");
+					&& menu.lastResult() == LabMenu.BONUS && menu.getSlot(2).getItem().getCount() == 12);
+			if (!reacted) throw new AssertionError("Clicking Mix did not make 12 with a bonus power");
 			context.takeScreenshot("3b_lab_done");
 			if (!context.computeOnClient(client -> client.gui.screen().isInputCaptured())) throw new AssertionError("He should be able to just start typing a name");
 			context.getInput().typeChars("Eject Jelly");
@@ -126,6 +126,8 @@ public class LabScreenshots implements FabricClientGameTest {
 				Journal.of(server).record(server, Profile.parse("tough=90"), "Tester", "1*minecraft:cobblestone+1*minecraft:cobblestone");
 				Journal.of(server).record(server, Profile.parse("explosive=90"), "Tester", "1*minecraft:gunpowder+1*minecraft:gunpowder");
 				Journal.of(server).rename(server, "tough=90", "Forbidden Hot Potato Sock", -1);
+				Journal.of(server).record(server, Profile.parse("floaty=50,glowing=50"), "Tester", "1*minecraft:feather+1*minecraft:torch");
+				Journal.of(server).record(server, Profile.parse("floaty=50,tough=50"), "Tester", "1*minecraft:feather+1*minecraft:cobblestone");
 				Journal.of(server).visitMoon(server);
 			});
 			context.waitTicks(5);
@@ -133,13 +135,6 @@ public class LabScreenshots implements FabricClientGameTest {
 			context.clickScreenButton("moon.inventors_apprentice.inventions");
 			context.waitTicks(3);
 			context.takeScreenshot("7c_journal_again");
-			context.runOnClient(client -> client.gui.screen().children().stream().filter(c -> c instanceof Button b && b.getMessage().getString().startsWith("Secrets:"))
-					.map(c -> (Button) c).findFirst().orElseThrow().onPress(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_RETURN, 0, 0, false)));
-			context.waitTicks(3);
-			context.takeScreenshot("7d_secrets");
-			context.clickScreenButton("lab.inventors_apprentice.moon_secrets");
-			context.waitTicks(3);
-			context.takeScreenshot("7e_moon_secrets");
 			context.clickScreenButton("help.inventors_apprentice.help");
 			for (int page = 1; page <= 9; page++) {
 				context.waitTicks(3);

@@ -8,8 +8,8 @@ import java.util.Map;
 
 /** The mixing rules. Whole numbers only and no randomness, so every computer agrees. Must match check_rules.py. */
 public final class Mixer {
-	/** profile is null when the mix melts down. reaction is empty when nothing secret happened. */
-	public record Result(Profile profile, String reaction, boolean almost, int power) {
+	/** profile is null when the mix melts down. bonus is the random extra power, or empty. */
+	public record Result(Profile profile, String bonus, int power) {
 		public boolean meltdown() {
 			return profile == null;
 		}
@@ -22,7 +22,7 @@ public final class Mixer {
 		return mix(a, amountA, b, amountB, false);
 	}
 
-	/** The Moon Lab uses the same rules with its own table of secret reactions. */
+	/** The Moon Lab rolls more often, and gives moon powers. */
 	public static Result mix(Profile a, int amountA, Profile b, int amountB, boolean moonLab) {
 		Rules rules = Rules.get();
 		if (amountA < 1 || amountB < 1 || amountA > rules.maxAmount() || amountB > rules.maxAmount()) {
@@ -37,7 +37,7 @@ public final class Mixer {
 			total += hundredths;
 		}
 		int power = (total + 99) / 100;
-		if (total > rules.meltdownAbove() * 100) return new Result(null, "", false, power);
+		if (total > rules.meltdownAbove() * 100) return new Result(null, "", power);
 
 		Map<String, Integer> points = new LinkedHashMap<>();
 		raw.forEach((trait, hundredths) -> {
@@ -45,35 +45,15 @@ public final class Mixer {
 			if (value >= rules.minPoints()) points.put(trait, value);
 		});
 
-		Rules.Reaction best = null;
-		int bestSum = 0;
-		boolean almost = false;
-		for (Rules.Reaction reaction : moonLab ? rules.moonReactions() : rules.reactions()) {
-			int lead = points.getOrDefault(reaction.lead(), 0);
-			int with = points.getOrDefault(reaction.with(), 0);
-			if (lead == 0 || with == 0) continue;
-			boolean fits = reaction.lean()
-					? lead >= rules.leadMin() && with >= rules.withMin() && lead - with >= rules.gapMin()
-					: Math.min(lead, with) >= rules.bothMin() && Math.abs(lead - with) <= rules.gapMax();
-			if (!fits) {
-				almost = true;
-			} else if (lead + with > bestSum) {
-				best = reaction;
-				bestSum = lead + with;
-			}
-		}
-		if (best != null) {
-			int lead = points.remove(best.lead());
-			int with = points.remove(best.with());
-			int made = snap(rules, (Math.max(lead, with) * 2 + Math.min(lead, with)) * 50);
-			points.put(best.result(), Math.min(rules.maxPoints(), Math.max(points.getOrDefault(best.result(), 0), made)));
-			almost = false;
-		}
-
 		List<String> order = rules.traitOrder();
 		List<String> kept = new ArrayList<>(points.keySet());
 		kept.sort(Comparator.comparingInt((String t) -> -points.get(t)).thenComparingInt(order::indexOf));
 		while (kept.size() > rules.maxTraits()) points.remove(kept.removeLast());
+		String bonus = bonus(rules, a, amountA, b, amountB, moonLab, kept);
+		if (!bonus.isEmpty()) {
+			if (kept.size() == rules.maxTraits()) points.remove(kept.removeLast());
+			points.put(bonus, rules.bonusPoints());
+		}
 		while (points.values().stream().mapToInt(Integer::intValue).sum() > rules.powerCap()) {
 			String top = null;
 			for (String trait : order) if (points.containsKey(trait) && (top == null || points.get(trait) > points.get(top))) top = trait;
@@ -81,25 +61,21 @@ public final class Mixer {
 			if (left < rules.minPoints()) points.remove(top);
 			else points.put(top, left);
 		}
-		return new Result(new Profile(points), best == null ? "" : best.result(), almost, power);
+		return new Result(new Profile(points), bonus, power);
 	}
 
-	/**
-	 * After a near miss: which side needs more for a secret reaction. -1 is the first, 1 is the second, 0 means no amounts of these two will do it.
-	 * Picks the balance closest to the one he tried.
-	 */
-	public static int nudge(Profile a, int amountA, Profile b, int amountB, boolean moonLab) {
-		double tried = Math.log((double) amountA / amountB), closest = Double.MAX_VALUE;
-		int side = 0;
-		for (int x = 1; x <= Rules.get().maxAmount(); x++) {
-			for (int y = 1; y <= Rules.get().maxAmount(); y++) {
-				double change = Math.log((double) x / y) - tried;
-				if (Math.abs(change) >= closest || mix(a, x, b, y, moonLab).reaction().isEmpty()) continue;
-				closest = Math.abs(change);
-				side = change > 0 ? -1 : 1;
-			}
-		}
-		return side;
+	/** The random part: some mixes come out with a power nobody asked for. The same mix always rolls the same. */
+	private static String bonus(Rules rules, Profile a, int amountA, Profile b, int amountB, boolean moonLab, List<String> has) {
+		if (a.equals(b)) return "";
+		int shared = java.math.BigInteger.valueOf(amountA).gcd(java.math.BigInteger.valueOf(amountB)).intValue();
+		String one = a.key() + "*" + amountA / shared, two = b.key() + "*" + amountB / shared;
+		String text = rules.bonusSalt() + (moonLab ? "moon!" : "") + (one.compareTo(two) <= 0 ? one + "+" + two : two + "+" + one);
+		long hash = 0xcbf29ce484222325L;
+		for (int i = 0; i < text.length(); i++) hash = (hash ^ text.charAt(i)) * 0x100000001b3L;
+		int oneIn = moonLab ? rules.moonBonusOneIn() : rules.bonusOneIn();
+		if (Long.remainderUnsigned(hash, oneIn) != 0) return "";
+		List<String> fresh = (moonLab ? rules.moonTraits() : rules.bonusTraits()).stream().filter(t -> !has.contains(t)).toList();
+		return fresh.isEmpty() ? "" : fresh.get((int) Long.remainderUnsigned(Long.divideUnsigned(hash, oneIn), fresh.size()));
 	}
 
 	/** Rounds hundredths of a point to the nearest step, halves going up. */

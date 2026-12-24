@@ -3,8 +3,12 @@ package inventorsapprentice.client;
 import inventorsapprentice.content.InventionText;
 import inventorsapprentice.content.ModContent;
 import inventorsapprentice.rules.Profile;
+import inventorsapprentice.rules.Rules;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -30,6 +34,15 @@ final class Forms {
 		return Component.translatable("form.inventors_apprentice." + form);
 	}
 
+	/** His two best powers, the lucky one first, so the panel always fits. */
+	private static Profile best(Profile profile) {
+		Rules rules = Rules.get();
+		Map<String, Integer> two = new LinkedHashMap<>();
+		profile.traits().entrySet().stream().sorted(Comparator.comparingInt((Map.Entry<String, Integer> e) -> rules.bonusTraits().contains(e.getKey()) || rules.moonTraits().contains(e.getKey()) ? 0 : 1)
+				.thenComparingInt(e -> -e.getValue())).limit(2).forEach(e -> two.put(e.getKey(), e.getValue()));
+		return new Profile(two);
+	}
+
 	/** A panel beside the Lab: how to craft each one, and what it does. */
 	static void panel(GuiGraphicsExtractor graphics, Font font, int x, int y, Profile profile, int color) {
 		List<List<FormattedCharSequence>> texts = new ArrayList<>();
@@ -37,10 +50,11 @@ final class Forms {
 		int tall = 20 + also.size() * 10;
 		for (String form : ALL.subList(0, 3)) {
 			List<FormattedCharSequence> lines = new ArrayList<>();
-			InventionText.uses(profile, form).forEach(use -> lines.addAll(font.split(use, WIDE - 12)));
+			InventionText.uses(best(profile), form).forEach(use -> lines.addAll(font.split(use, WIDE - 12)));
 			texts.add(lines.subList(0, Math.min(4, lines.size())));
 			tall += 24 + texts.getLast().size() * 10;
 		}
+		y = Math.max(4, Math.min(y, graphics.guiHeight() - tall - 4));
 		graphics.fill(x - 1, y - 1, x + WIDE + 1, y + tall + 1, 0xFF373737);
 		graphics.fill(x, y, x + WIDE, y + tall, 0xFFEFE3C4);
 		graphics.text(font, Component.translatable("lab.inventors_apprentice.make"), x + 6, y + 5, 0xFF3A2A1C, false);

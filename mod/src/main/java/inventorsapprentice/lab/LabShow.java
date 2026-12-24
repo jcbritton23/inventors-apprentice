@@ -11,7 +11,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/** The show above the Lab: ingredients spin, close in, and flash. Secret reactions get more. */
+/** The show above the Lab: ingredients spin, close in, and flash. A bonus power gets more. */
 public final class LabShow {
 	public static final int TICKS = 24;
 
@@ -21,7 +21,7 @@ public final class LabShow {
 	static void play(ServerLevel level, BlockPos pos, ItemStack a, ItemStack b, Mixer.Result result) {
 		double x = pos.getX() + 0.5, y = pos.getY() + 1.4, z = pos.getZ() + 0.5;
 		Item[] items = {a.getItem(), b.getItem()};
-		boolean secret = !result.reaction().isEmpty();
+		boolean bonus = !result.bonus().isEmpty();
 		for (int t = 1; t < TICKS; t++) {
 			int tick = t;
 			Later.in(t, () -> {
@@ -39,9 +39,9 @@ public final class LabShow {
 				level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.7F, 1.4F);
 				return;
 			}
-			level.sendParticles(ParticleTypes.END_ROD, x, y, z, secret ? 60 : 15, 0.1, 0.1, 0.1, secret ? 0.25 : 0.1);
-			if (secret) level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, x, y, z, 80, 0.1, 0.1, 0.1, 0.5);
-			level.playSound(null, pos, secret ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1, secret ? 1.6F : 1);
+			level.sendParticles(ParticleTypes.END_ROD, x, y, z, bonus ? 60 : 15, 0.1, 0.1, 0.1, bonus ? 0.25 : 0.1);
+			if (bonus) level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, x, y, z, 80, 0.1, 0.1, 0.1, 0.5);
+			level.playSound(null, pos, bonus ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1, bonus ? 1.6F : 1);
 		});
 	}
 }

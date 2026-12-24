@@ -31,7 +31,7 @@ public class LabMenu extends AbstractContainerMenu {
 	/** Marks a recipe in the Journal that only works in the Moon Lab. */
 	public static final String MOON_RECIPE = "moon!";
 	public static final int EMPTY = 0, READY = 1, TOO_MUCH = 2, NOT_AN_INGREDIENT = 3, OUTPUT_FULL = 4;
-	public static final int NOTHING = 0, MADE = 1, REACTION = 2, ALMOST = 3, MELTDOWN = 4, MORE_LEFT = 5, MORE_RIGHT = 6;
+	public static final int NOTHING = 0, MADE = 1, BONUS = 2, MELTDOWN = 4;
 	private static final int INPUTS = 2, OUTPUT = 2, INVENTORY_START = 3;
 
 	private final ContainerLevelAccess access;
@@ -41,6 +41,7 @@ public class LabMenu extends AbstractContainerMenu {
 	private final DataSlot busy = DataSlot.standalone();
 	private final DataSlot isNew = DataSlot.standalone();
 	private final DataSlot moon = DataSlot.standalone();
+	private final DataSlot bonus = DataSlot.standalone();
 	private final Player player;
 	private boolean closed;
 	private final Container inputs = new SimpleContainer(INPUTS) {
@@ -86,6 +87,7 @@ public class LabMenu extends AbstractContainerMenu {
 		addDataSlot(busy);
 		addDataSlot(isNew);
 		addDataSlot(moon);
+		addDataSlot(bonus);
 		access.execute((level, pos) -> moon.set(level.getBlockState(pos).is(MoonContent.MOON_LAB) ? 1 : 0));
 	}
 
@@ -93,9 +95,14 @@ public class LabMenu extends AbstractContainerMenu {
 		return status.get();
 	}
 
-	/** The Moon Lab has its own secret reactions. */
+	/** The Moon Lab gives moon powers. */
 	public boolean moon() {
 		return moon.get() != 0;
+	}
+
+	/** The random extra power from the last mix, when lastResult is BONUS. */
+	public String bonus() {
+		return Rules.get().traitOrder().get(bonus.get());
 	}
 
 	public int power() {
@@ -190,11 +197,11 @@ public class LabMenu extends AbstractContainerMenu {
 			if (!fits(made)) return;
 			String recipe = (moon() ? MOON_RECIPE : "") + part(inputs.getItem(0)) + "+" + part(inputs.getItem(1));
 			if (Journal.of(level.getServer()).record(level.getServer(), result.profile(), player.getName().getString(), recipe)) isNew.set(1);
-			int nudge = !result.almost() ? 0 : Mixer.nudge(ModContent.ingredient(inputs.getItem(0)), inputs.getItem(0).getCount(), ModContent.ingredient(inputs.getItem(1)), inputs.getItem(1).getCount(), moon());
 			made.grow(output.getItem(0).getCount());
 			inputs.clearContent();
 			output.setItem(0, made);
-			lastResult.set(!result.reaction().isEmpty() ? REACTION : nudge < 0 ? MORE_LEFT : nudge > 0 ? MORE_RIGHT : result.almost() ? ALMOST : MADE);
+			if (!result.bonus().isEmpty()) bonus.set(Rules.get().traitOrder().indexOf(result.bonus()));
+			lastResult.set(result.bonus().isEmpty() ? MADE : BONUS);
 		}
 		update();
 	}

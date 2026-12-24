@@ -10,12 +10,10 @@ import inventorsapprentice.rules.Rules;
 import java.util.ArrayList;
 import inventorsapprentice.lab.LabMenu;
 import inventorsapprentice.moon.Launches;
-import java.util.stream.Stream;
 import inventorsapprentice.moon.MoonContent;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -31,9 +29,8 @@ public class JournalScreen extends Screen {
 	private static final int WIDE = 340, TALL = 216, ROWS = 7, PAPER = 0xFFEFE3C4, INK = 0xFF3A2A1C, FAINT = 0xFF8A7558, SECRET = 0xFF9020B0;
 	private int page;
 	private static final Map<String, String> SHAPES = Map.of("hull", "MMMM MMMM", "engine", "MMMMRMM M", "fuel_tank", "MM MM MM ", "window", " M MMM M ");
-	private enum View { INVENTIONS, ROCKET, SECRETS, MOON_SECRETS }
+	private enum View { INVENTIONS, ROCKET }
 	private View view = View.INVENTIONS;
-	private Set<String> solved = Set.of();
 	private String chosen = "";
 	private NameTag tag;
 	private List<Entry> shown = List.of();
@@ -64,10 +61,6 @@ public class JournalScreen extends Screen {
 		boolean creative = minecraft.player != null && minecraft.player.hasInfiniteMaterials();
 		if (view != View.INVENTIONS) go(PadScreen.line("inventions"), View.INVENTIONS, left() + WIDE - 76, top() + 4, 70);
 		else if (Known.story().plans() || creative) go(PadScreen.line("rocket"), View.ROCKET, left() + WIDE - 76, top() + 4, 70);
-		solved = Clues.solved(Known.all(), view == View.MOON_SECRETS);
-		if (view == View.INVENTIONS) go(line("secret_count", solved.size(), Rules.get().reactions().size()), View.SECRETS, left() + 158, top() + 188, 174);
-		if (view == View.SECRETS && Known.story().moon()) go(line("moon_secrets"), View.MOON_SECRETS, left() + WIDE - 110, top() + TALL - 24, 104);
-		if (view == View.MOON_SECRETS) go(line("earth_secrets"), View.SECRETS, left() + WIDE - 110, top() + TALL - 24, 104);
 		addRenderableWidget(Button.builder(Tips.line("help"), b -> minecraft.gui.setScreen(new HelpScreen())).bounds(left() + WIDE - 120, top() + 4, 40, 18).build());
 		if (minecraft.player != null && MoonContent.onMoon(minecraft.player)) {
 			addRenderableWidget(Button.builder(PadScreen.line("call_home"), b -> {
@@ -145,8 +138,7 @@ public class JournalScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
 		if (view != View.INVENTIONS) {
-			if (view == View.ROCKET) drawRocket(graphics);
-			else drawSecrets(graphics, view == View.MOON_SECRETS);
+			drawRocket(graphics);
 			return;
 		}
 		List<Entry> all = Known.all();
@@ -163,8 +155,8 @@ public class JournalScreen extends Screen {
 			Profile profile = entry.profile();
 			Forms.row(graphics, font, left() + WIDE - 72, top() + 50, profile);
 			for (String trait : profile.traits().keySet()) {
-				boolean secret = Stream.of(Rules.get().reactions(), Rules.get().moonReactions()).flatMap(List::stream).anyMatch(r -> r.result().equals(trait));
-				graphics.text(font, InventionText.trait(trait).append(" " + profile.level(trait)), x, y, secret ? SECRET : INK, false);
+				boolean bonus = Rules.get().bonusTraits().contains(trait) || Rules.get().moonTraits().contains(trait);
+				graphics.text(font, InventionText.trait(trait).append(" " + profile.level(trait)), x, y, bonus ? SECRET : INK, false);
 				if (graphics.mouseX() >= x && graphics.mouseX() < x + 105 && graphics.mouseY() >= y - 1 && graphics.mouseY() < y + 10) {
 					graphics.setTooltipForNextFrame(font.split(Component.translatable("about.inventors_apprentice." + trait), 210), graphics.mouseX(), graphics.mouseY());
 				}
@@ -192,22 +184,6 @@ public class JournalScreen extends Screen {
 		if (!Known.story().plans()) {
 			Known.story().meteor().ifPresent(pos -> graphics.text(font, PadScreen.line("look", pos.getX(), pos.getZ()), left() + 158, top() + 148, 0xFFB05010, false));
 		}
-	}
-
-	/** Half of every secret recipe, and all of it once he has made it. */
-	private void drawSecrets(GuiGraphicsExtractor graphics, boolean moon) {
-		List<Rules.Reaction> all = moon ? Rules.get().moonReactions() : Rules.get().reactions();
-		graphics.text(font, line(moon ? "moon_secret_count" : "secret_count", solved.size(), all.size()), left() + 8, top() + 10, INK, false);
-		int y = top() + 30;
-		for (Rules.Reaction r : all) {
-			boolean done = solved.contains(r.result());
-			graphics.fakeItem(Clues.example(r.lead()), left() + 8, y - 4);
-			Component other = done ? InventionText.trait(r.with()) : Component.literal("???"), result = done ? InventionText.trait(r.result()) : Component.literal("???");
-			graphics.text(font, line(r.lean() ? "clue_lots" : "clue_same", InventionText.trait(r.lead()), other, result), left() + 30, y, done ? SECRET : INK, false);
-			if (done) graphics.fakeItem(Clues.example(r.with()), left() + WIDE - 26, y - 4);
-			y += 19;
-		}
-		graphics.text(font, line("clue_help"), left() + 8, top() + TALL - 19, FAINT, false);
 	}
 
 	/** What each rocket part needs, how to craft it, and his closest material so far. */

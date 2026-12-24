@@ -11,7 +11,7 @@ You need **Minecraft: Java Edition**, version **26.4.1**. Phones, tablets, conso
 1. **Get Minecraft.** Install the launcher from [minecraft.net](https://www.minecraft.net/download), sign in, and play Java Edition once. Then close the game and the launcher.
 2. **Get Fabric.** Download the installer from [fabricmc.net](https://fabricmc.net/use/installer/) and open it. Choose Minecraft version **26.4.1**, leave the rest alone, and press **Install**.
 3. **Get the mod.** On the [Releases page](../../releases/latest), download both files ending in `.jar`:
-   - `inventors-apprentice-0.4.1.jar`
+   - `inventors-apprentice-0.5.0.jar`
    - `fabric-api-0.170.1+26.4.1.jar`
 
    Don't open them. They aren't programs.
@@ -26,11 +26,9 @@ This is the setup people use to make mods. It's for trying this mod out, and nee
 
 1. On this page, press the green **Code** button, then **Download ZIP**.
 2. Open Downloads. If the file still ends in `.zip`, double-click it to make a folder.
-3. Open **Terminal** (press Command + Space, type `Terminal`, press Return), paste this line, and press Return:
-
-   ```
-   bash ~/Downloads/inventors-apprentice-main/setup-mac.sh
-   ```
+3. Open **Terminal** (press Command + Space, type `Terminal`, press Return).
+4. Type `bash` and a space. Don't press Return yet.
+5. Drag the file `setup-mac.sh` from the downloaded folder into the Terminal window, then press Return.
 
 The first time takes a while. It uses about 1.5 GB, all in a folder named `InventorsApprentice` in your home folder. After that, double-click **Play** in that folder. To remove it, delete the folder.
 

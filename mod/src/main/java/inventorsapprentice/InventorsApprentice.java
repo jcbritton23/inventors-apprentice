@@ -33,7 +33,7 @@ public class InventorsApprentice implements ModInitializer {
 		Digging.register();
 		Armor.register();
 		Rules rules = Rules.get();
-		LOGGER.info("Rules version {}: {} ingredients, {} reactions", rules.version(), rules.ingredients().size(), rules.reactions().size());
+		LOGGER.info("Rules version {}: {} ingredients", rules.version(), rules.ingredients().size());
 	}
 
 	public static Identifier id(String path) {

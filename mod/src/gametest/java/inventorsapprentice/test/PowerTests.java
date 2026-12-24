@@ -306,12 +306,15 @@ public class PowerTests {
 		check(test, now.get().isEmpty(), "alone it is just itself, got " + now.get());
 		test.setBlock(POS.east(), Blocks.DIRT);
 		check(test, now.get().isEmpty(), "dirt does nothing, got " + now.get());
-		test.setBlock(POS.east(), Blocks.LAVA);
-		check(test, now.get().keySet().equals(java.util.Set.of("explosive")) && !now.get().get("explosive").secret(), "lava lends explosive, got " + now.get());
-		test.setBlock(POS.east(), Blocks.SLIME_BLOCK);
-		check(test, now.get().keySet().equals(java.util.Set.of("magnetic")) && now.get().get("magnetic").secret(), "electric beside slime should be magnetic, got " + now.get());
-		test.setBlock(POS.east(), Blocks.GLOWSTONE);
-		check(test, now.get().isEmpty(), "glowstone has nothing to lend electric, got " + now.get());
+		// Beside each of these: the Lab's bonus for that mix if there is one, or else what the neighbor has to lend.
+		Map<net.minecraft.world.level.block.Block, String[]> beside = Map.of(Blocks.LAVA, new String[] {"explosive=60", "explosive"}, Blocks.SLIME_BLOCK, new String[] {"bouncy=90", "bouncy"},
+				Blocks.WATER, new String[] {"slippery=60", "slippery"}, Blocks.GLOWSTONE, new String[] {"glowing=90", ""});
+		beside.forEach((block, has) -> {
+			test.setBlock(POS.east(), block);
+			String bonus = inventorsapprentice.rules.Mixer.mix(electric, 1, Profile.parse(has[0]), 1).bonus();
+			java.util.Set<String> want = !bonus.isEmpty() ? java.util.Set.of(bonus) : has[1].isEmpty() ? java.util.Set.of() : java.util.Set.of(has[1]);
+			check(test, now.get().keySet().equals(want) && now.get().values().stream().allMatch(e -> e.bonus() == !bonus.isEmpty()), block + " should give " + want + ", got " + now.get());
+		});
 		test.setBlock(POS.east(), Blocks.AIR);
 		test.succeed();
 	}

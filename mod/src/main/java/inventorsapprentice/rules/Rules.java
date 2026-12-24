@@ -15,13 +15,10 @@ import java.util.Map;
 /** Everything in rules.json. Numbers live there, never in code. */
 public record Rules(int version, int step, int minPoints, int maxPoints, int maxTraits, int powerCap, int meltdownAbove, int maxAmount,
 		int[] levels, Map<String, int[]> weights, int perRawItem, int perInvention, int quirkOneIn, List<String> quirks,
-		List<String> traitOrder, Map<String, Map<String, Integer>> ingredients, List<Reaction> reactions,
-		int leadMin, int withMin, int gapMin, int bothMin, int gapMax, Map<String, Integer> colors,
+		List<String> traitOrder, Map<String, Map<String, Integer>> ingredients,
+		int bonusOneIn, int moonBonusOneIn, int bonusPoints, String bonusSalt, List<String> bonusTraits, Map<String, Integer> colors,
 		Map<String, String> alsoAccept, Map<String, Map<String, Integer>> rocket,
-		List<Reaction> moonReactions, List<String> moonTraits, Map<String, Map<String, Integer>> surroundings) {
-	public record Reaction(String result, String lead, String with, boolean lean) {
-	}
-
+		List<String> moonTraits, Map<String, Map<String, Integer>> surroundings) {
 	private static final Rules INSTANCE = load();
 
 	public static Rules get() {
@@ -63,33 +60,22 @@ public record Rules(int version, int step, int minPoints, int maxPoints, int max
 				e.getValue().getAsJsonObject().entrySet().forEach(t -> traits.put(t.getKey(), t.getValue().getAsInt()));
 				surroundings.put(e.getKey(), Map.copyOf(traits));
 			});
-			List<Reaction> reactions = reactions(json, "reactions");
 			List<String> order = new ArrayList<>(strings(json.getAsJsonObject("traits"), "base"));
 			order.addAll(strings(json.getAsJsonObject("traits"), "secret"));
 			List<String> moonTraits = new ArrayList<>(strings(json.getAsJsonObject("traits"), "moon"));
 			moonTraits.addAll(strings(json.getAsJsonObject("traits"), "moonSecret"));
 			order.addAll(moonTraits);
 			JsonObject levels = json.getAsJsonObject("levels");
-			JsonObject lean = json.getAsJsonObject("reactionKinds").getAsJsonObject("lean");
-			JsonObject balanced = json.getAsJsonObject("reactionKinds").getAsJsonObject("balanced");
+			JsonObject bonus = json.getAsJsonObject("bonus");
 			return new Rules(num(json, "rulesVersion"), num(json, "step"), num(json, "minPoints"), num(json, "maxPoints"), num(json, "maxTraits"),
 					num(json, "powerCap"), num(json, "meltdownAbove"), num(json, "maxAmount"),
 					new int[] {num(levels, "1"), num(levels, "2"), num(levels, "3")}, weights,
 					num(json.getAsJsonObject("batch"), "perRawItem"), num(json.getAsJsonObject("batch"), "perInvention"),
-					num(json, "quirkOneIn"), strings(json, "quirks"), List.copyOf(order), ingredients, List.copyOf(reactions),
-					num(lean, "leadMin"), num(lean, "withMin"), num(lean, "gapMin"), num(balanced, "bothMin"), num(balanced, "gapMax"), Map.copyOf(colors), Map.copyOf(alsoAccept), rocket, reactions(json, "moonReactions"), List.copyOf(moonTraits), surroundings);
+					num(json, "quirkOneIn"), strings(json, "quirks"), List.copyOf(order), ingredients,
+					num(bonus, "oneIn"), num(bonus, "moonOneIn"), num(bonus, "points"), bonus.get("salt").getAsString(), strings(json.getAsJsonObject("traits"), "secret"), Map.copyOf(colors), Map.copyOf(alsoAccept), rocket, List.copyOf(moonTraits), surroundings);
 		} catch (IOException e) {
 			throw new IllegalStateException("Could not read rules.json", e);
 		}
-	}
-
-	private static List<Reaction> reactions(JsonObject json, String table) {
-		List<Reaction> list = new ArrayList<>();
-		for (JsonElement e : json.getAsJsonArray(table)) {
-			JsonObject r = e.getAsJsonObject();
-			list.add(new Reaction(r.get("result").getAsString(), r.get("lead").getAsString(), r.get("with").getAsString(), r.get("kind").getAsString().equals("lean")));
-		}
-		return list;
 	}
 
 	private static int num(JsonObject json, String name) {

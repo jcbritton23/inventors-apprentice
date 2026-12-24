@@ -139,8 +139,8 @@ public class LabScreen extends AbstractContainerScreen<LabMenu> {
 		graphics.text(font, line("power"), 26, 18, TEXT, false);
 		graphics.text(font, "+", 49, 34, TEXT, false);
 		boolean justMixed = menu.status() == LabMenu.EMPTY && menu.lastResult() != LabMenu.NOTHING;
-		Component message = menu.busy() ? line("mixing") : justMixed && !menu.isNew() && menu.lastResult() == LabMenu.MADE ? line("again") : justMixed ? line("result" + menu.lastResult()) : line("status" + menu.status());
-		int color = menu.status() == LabMenu.TOO_MUCH ? 0xFFB01010 : justMixed && menu.lastResult() == LabMenu.REACTION ? 0xFF9020B0 : justMixed && (menu.lastResult() == LabMenu.ALMOST || menu.lastResult() >= LabMenu.MORE_LEFT) ? 0xFFA04800 : TEXT;
+		Component message = menu.busy() ? line("mixing") : justMixed && !menu.isNew() && menu.lastResult() == LabMenu.MADE ? line("again") : justMixed && menu.lastResult() == LabMenu.BONUS ? Component.translatable("lab.inventors_apprentice.bonus", inventorsapprentice.content.InventionText.trait(menu.bonus())) : justMixed ? line("result" + menu.lastResult()) : line("status" + menu.status());
+		int color = menu.status() == LabMenu.TOO_MUCH ? 0xFFB01010 : justMixed && menu.lastResult() == LabMenu.BONUS ? 0xFF9020B0 : TEXT;
 		graphics.text(font, message, (imageWidth - font.width(message)) / 2, 56, color, false);
 	}
 }

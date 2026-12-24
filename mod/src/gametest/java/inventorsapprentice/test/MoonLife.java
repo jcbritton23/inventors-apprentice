@@ -5,6 +5,7 @@ import inventorsapprentice.client.LabScreen;
 import inventorsapprentice.content.ModContent;
 import inventorsapprentice.journal.Journal;
 import inventorsapprentice.moon.MoonContent;
+import inventorsapprentice.rules.Mixer;
 import inventorsapprentice.rules.Profile;
 import java.util.Map;
 import java.util.TreeMap;
@@ -205,7 +206,7 @@ public class MoonLife implements FabricClientGameTest {
 			context.takeScreenshot("life_7_moon_lab");
 			world.getServer().runOnServer(server -> {
 				Profile made = player(server).containerMenu.getSlot(2).getItem().get(ModContent.PROFILE);
-				need(made != null && made.level("clucky") > 0, "the Moon Lab should make it clucky, made " + made);
+				need(made != null && made.equals(Mixer.mix(Profile.parse("electric=60"), 2, Profile.parse("bouncy=60"), 1, true).profile()), "the Moon Lab should roll moon powers, made " + made);
 				need(Journal.of(server).get(made).recipes().stream().anyMatch(r -> r.startsWith("moon!")), "the recipe should say Moon Lab");
 			});
 			context.setScreen(JournalScreen::new);
@@ -217,10 +218,12 @@ public class MoonLife implements FabricClientGameTest {
 				BlockPos at = player.blockPosition().above(20);
 				player.level().setBlockAndUpdate(at.east(), net.minecraft.world.level.block.Blocks.SLIME_BLOCK.defaultBlockState());
 				var extras = inventorsapprentice.power.Touching.extras(player.level(), at, Profile.parse("electric=80"));
-				need(extras.keySet().equals(java.util.Set.of("clucky")), "electric beside slime should be clucky on the moon, was " + extras);
+				String rolled = Mixer.mix(Profile.parse("electric=80"), 1, Profile.parse("bouncy=90"), 1, true).bonus();
+				need(extras.keySet().equals(java.util.Set.of(rolled.isEmpty() ? "bouncy" : rolled)), "electric beside slime should do what the Moon Lab says, was " + extras);
 				player.level().setBlockAndUpdate(at.east(), MoonContent.MOON_DUST.defaultBlockState());
 				extras = inventorsapprentice.power.Touching.extras(player.level(), at, Profile.parse("bouncy=80"));
-				need(extras.containsKey("floaty"), "moon dust should lend floaty, was " + extras);
+				rolled = Mixer.mix(Profile.parse("bouncy=80"), 1, Profile.parse("floaty=60"), 1, true).bonus();
+				need(extras.containsKey(rolled.isEmpty() ? "floaty" : rolled), "moon dust should count as floaty, was " + extras);
 			});
 			System.out.println("[life] moon lab ok");
 		}

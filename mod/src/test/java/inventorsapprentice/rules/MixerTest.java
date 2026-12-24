@@ -21,15 +21,14 @@ class MixerTest {
 			String[] f = line.split(";", -1);
 			Profile a = Profile.parse(f[0]), b = Profile.parse(f[2]);
 			int amountA = Integer.parseInt(f[1]), amountB = Integer.parseInt(f[3]);
-			Mixer.Result result = Mixer.mix(a, amountA, b, amountB, f[9].equals("1"));
-			assertEquals(result, Mixer.mix(b, amountB, a, amountA, f[9].equals("1")), line);
+			Mixer.Result result = Mixer.mix(a, amountA, b, amountB, f[8].equals("1"));
+			assertEquals(result, Mixer.mix(b, amountB, a, amountA, f[8].equals("1")), line);
 			assertEquals(f[4].equals("MELTDOWN"), result.meltdown(), line);
 			if (result.meltdown()) continue;
 			assertEquals(f[4], result.profile().key(), line);
-			assertEquals(f[5], result.reaction(), line);
-			assertEquals(f[6].equals("1"), result.almost(), line);
-			assertEquals(Integer.parseInt(f[7]), result.profile().uses(), line);
-			assertEquals(f[8], result.profile().quirk(), line);
+			assertEquals(f[5], result.bonus(), line);
+			assertEquals(Integer.parseInt(f[6]), result.profile().uses(), line);
+			assertEquals(f[7], result.profile().quirk(), line);
 			assertEquals(result.profile(), Profile.parse(result.profile().key()), line);
 		}
 	}

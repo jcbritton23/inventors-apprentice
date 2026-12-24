@@ -3,7 +3,6 @@ package inventorsapprentice.power;
 import inventorsapprentice.content.InventionBlockEntity;
 import inventorsapprentice.content.InventionText;
 import inventorsapprentice.content.ModContent;
-import inventorsapprentice.journal.Journal;
 import inventorsapprentice.moon.MoonContent;
 import inventorsapprentice.rules.Mixer;
 import inventorsapprentice.rules.Profile;
@@ -19,14 +18,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** A placed block mixes with whatever it touches, by the Lab's own rules. It borrows a neighbor's trait, or the two set off a secret reaction. */
+/** A placed block mixes with whatever it touches, by the Lab's own rules. It borrows a neighbor's trait, or the two set off a bonus power. */
 public final class Touching {
 	private static final int MOST = 3;
-	/** These have nothing to do when a block is stepped on, so there is nothing to lend. They can still set off secrets. */
+	/** These have nothing to do when a block is stepped on, so there is nothing to lend. They can still set off a bonus. */
 	private static final Set<String> QUIET = Set.of("tough", "glowing", "see_through", "echo");
 
 	/** One extra power, and what caused it. */
-	public record Extra(int strength, boolean secret, Component from) {
+	public record Extra(int strength, boolean bonus, Component from) {
 	}
 
 	private Touching() {
@@ -53,22 +52,17 @@ public final class Touching {
 			BlockPos beside = pos.relative(side);
 			Profile other = traits(level, beside);
 			if (other == null || other.equals(own)) continue;
-			String secret = "";
-			for (int[] amounts : new int[][] {{1, 1}, {2, 1}, {1, 2}}) {
-				Mixer.Result mixed = Mixer.mix(own, amounts[0], other, amounts[1], moon);
-				if (secret.isEmpty() && !mixed.meltdown() && !mixed.reaction().isEmpty()) secret = mixed.reaction();
-			}
-			if (!secret.isEmpty()) found.putIfAbsent(secret, new Extra(2, true, name(level, beside, other)));
+			String bonus = Mixer.mix(own, 1, other, 1, moon).bonus();
+			if (!bonus.isEmpty()) found.putIfAbsent(bonus, new Extra(2, true, name(level, beside, other)));
 			else other.traits().entrySet().stream().filter(e -> own.level(e.getKey()) == 0 && !QUIET.contains(e.getKey())).max(Map.Entry.<String, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey()))
 					.ifPresent(e -> found.putIfAbsent(e.getKey(), new Extra(1, false, name(level, beside, other))));
 		}
 		return found;
 	}
 
-	/** Tells him what is going on, without giving away the name of a secret he has not found. */
+	/** Tells him what is going on. */
 	static Component message(ServerLevel level, Map<String, Extra> extras) {
-		Map.Entry<String, Extra> best = extras.entrySet().stream().filter(e -> e.getValue().secret()).findFirst().orElse(extras.entrySet().iterator().next());
-		boolean known = !best.getValue().secret() || Journal.of(level.getServer()).entries().stream().anyMatch(e -> e.profile().level(best.getKey()) > 0);
-		return Component.translatable("touch.inventors_apprentice." + (best.getValue().secret() ? "secret" : "shares"), best.getValue().from(), known ? InventionText.trait(best.getKey()) : Component.literal("???"));
+		Map.Entry<String, Extra> best = extras.entrySet().stream().filter(e -> e.getValue().bonus()).findFirst().orElse(extras.entrySet().iterator().next());
+		return Component.translatable("touch.inventors_apprentice." + (best.getValue().bonus() ? "secret" : "shares"), best.getValue().from(), InventionText.trait(best.getKey()));
 	}
 }

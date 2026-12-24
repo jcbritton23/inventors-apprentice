@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** The launch pad: what the ship has, what it still needs, and the big buttons. */
 public class PadScreen extends Screen {
@@ -23,6 +24,16 @@ public class PadScreen extends Screen {
 
 	static Component line(String key, Object... values) {
 		return Component.translatable("moon.inventors_apprentice." + key, values);
+	}
+
+	/** The seat's crafting shape, drawn as a 3 by 3 grid of real items. */
+	static void seatRecipe(GuiGraphicsExtractor graphics, int x, int y) {
+		for (int i = 0; i < 9; i++) {
+			int at = x + i % 3 * 18, down = y + i / 3 * 18;
+			graphics.fill(at, down, at + 17, down + 17, 0xFF8B8B8B);
+			char c = "W  WW PP ".charAt(i);
+			if (c != ' ') graphics.fakeItem(new ItemStack(c == 'W' ? Items.WOOL.asList().getFirst() : Items.OAK_PLANKS), at, down);
+		}
 	}
 
 	private int left() {
@@ -86,6 +97,7 @@ public class PadScreen extends Screen {
 			boolean ok = hasShip() ? !status.missing().contains(row) : status.held().contains(row);
 			graphics.fakeItem(new ItemStack(row.equals("seat") ? MoonContent.SEAT_ITEM : MoonContent.parts().get(row)), x, y - 4);
 			graphics.text(font, line(row).copy().append(ok ? line("yes") : line("no")), x + 22, y, ok ? GOOD : BAD, false);
+			if (row.equals("seat") && !ok) seatRecipe(graphics, left() + WIDE - 62, y - 42);
 			y += 17;
 		}
 		if (!status.moon() && hasShip()) {

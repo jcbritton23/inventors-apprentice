@@ -26,8 +26,8 @@ Fabric is a free program that lets Minecraft use mods. The Minecraft Launcher ne
 
 Click each one. If the browser warns you about this type of file, choose **Keep**.
 
-- **[inventors-apprentice-0.5.1.jar](https://github.com/jcbritton23/inventors-apprentice/releases/download/v0.5.1/inventors-apprentice-0.5.1.jar)** (the mod)
-- **[fabric-api-0.170.1+26.4.1.jar](https://github.com/jcbritton23/inventors-apprentice/releases/download/v0.5.1/fabric-api-0.170.1%2B26.4.1.jar)** (it needs this to run)
+- **[inventors-apprentice-0.5.2.jar](https://github.com/jcbritton23/inventors-apprentice/releases/download/v0.5.2/inventors-apprentice-0.5.2.jar)** (the mod)
+- **[fabric-api-0.170.1+26.4.1.jar](https://github.com/jcbritton23/inventors-apprentice/releases/download/v0.5.2/fabric-api-0.170.1%2B26.4.1.jar)** (it needs this to run)
 
 Don't open them. They just need to go in the right folder.
 

@@ -12,6 +12,7 @@ import inventorsapprentice.lab.LabMenu;
 import inventorsapprentice.moon.Launches;
 import inventorsapprentice.moon.Meteors;
 import inventorsapprentice.moon.MoonContent;
+import inventorsapprentice.moon.Ship;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +32,7 @@ public class JournalScreen extends Screen {
 	private static final int WIDE = 340, TALL = 216, ROWS = 7, PAPER = 0xFFEFE3C4, INK = 0xFF3A2A1C, FAINT = 0xFF8A7558, SECRET = 0xFF9020B0;
 	private int page;
 	private static final Map<String, String> SHAPES = Map.of("hull", "MMMM MMMM", "engine", "MMMMRMM M", "fuel_tank", "MM MM MM ", "window", " M MMM M ");
-	private enum View { INVENTIONS, ROCKET }
+	private enum View { INVENTIONS, ROCKET, SHIP }
 	private View view = View.INVENTIONS;
 	private String chosen = "";
 	private NameTag tag;
@@ -63,8 +64,10 @@ public class JournalScreen extends Screen {
 		boolean creative = minecraft.player != null && minecraft.player.hasInfiniteMaterials();
 		if (view != View.INVENTIONS) go(PadScreen.line("inventions"), View.INVENTIONS, left() + WIDE - 76, top() + 4, 70);
 		else if (Known.story().plans() || creative) go(PadScreen.line("rocket"), View.ROCKET, left() + WIDE - 76, top() + 4, 70);
+		if (view == View.ROCKET) go(PadScreen.line("own_ship"), View.SHIP, left() + WIDE - 216, top() + 4, 92);
+		if (view == View.SHIP) go(PadScreen.line("parts"), View.ROCKET, left() + WIDE - 216, top() + 4, 92);
 		addRenderableWidget(Button.builder(Tips.line("help"), b -> minecraft.gui.setScreen(new HelpScreen())).bounds(left() + WIDE - 120, top() + 4, 40, 18).build());
-		if (minecraft.player != null && MoonContent.onMoon(minecraft.player)) {
+		if (view == View.INVENTIONS && minecraft.player != null && MoonContent.onMoon(minecraft.player)) {
 			addRenderableWidget(Button.builder(PadScreen.line("call_home"), b -> {
 				ClientPlayNetworking.send(new Launches.Press(BlockPos.ZERO, Launches.CALL_HOME));
 				onClose();
@@ -147,6 +150,10 @@ public class JournalScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
+		if (view == View.SHIP) {
+			drawShip(graphics);
+			return;
+		}
 		if (view != View.INVENTIONS) {
 			drawRocket(graphics);
 			return;
@@ -202,6 +209,22 @@ public class JournalScreen extends Screen {
 			graphics.fill(at - 2, under, at + font.width(taken) + 6, under + 14, 0xF0204030);
 			graphics.text(font, taken, at + 2, under + 3, 0xFFFFE070, false);
 		}
+	}
+
+	/** How to build a ship of his own, and the seat it needs. */
+	private void drawShip(GuiGraphicsExtractor graphics) {
+		graphics.text(font, PadScreen.line("own_ship"), left() + 8, top() + 10, INK, false);
+		int y = top() + 34;
+		for (int step = 1; step <= 4; step++) {
+			for (var text : font.split(PadScreen.line("own_ship." + step, Ship.REACH * 2 + 1, Ship.TALL), WIDE - 24)) {
+				graphics.text(font, text, left() + 12, y, INK, false);
+				y += 11;
+			}
+			y += 7;
+		}
+		graphics.text(font, PadScreen.line("seat_recipe"), left() + 12, y + 2, FAINT, false);
+		PadScreen.seatRecipe(graphics, left() + 12, y + 15);
+		graphics.text(font, PadScreen.line("seat_made_of"), left() + 76, y + 36, INK, false);
 	}
 
 	/** What each rocket part needs, how to craft it, and his closest material so far. */

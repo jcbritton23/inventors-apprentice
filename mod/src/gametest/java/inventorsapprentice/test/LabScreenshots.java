@@ -150,6 +150,11 @@ public class LabScreenshots implements FabricClientGameTest {
 			});
 			context.waitTicks(5);
 			context.takeScreenshot("7b_rocket_next");
+			context.clickScreenButton("moon.inventors_apprentice.own_ship");
+			context.waitTicks(3);
+			context.takeScreenshot("7c_own_ship");
+			context.clickScreenButton("moon.inventors_apprentice.parts");
+			context.waitTicks(3);
 			context.clickScreenButton("moon.inventors_apprentice.inventions");
 			context.waitTicks(3);
 			context.takeScreenshot("7c_journal_again");

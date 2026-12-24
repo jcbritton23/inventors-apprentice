@@ -95,6 +95,17 @@ public class MoonTrip implements FabricClientGameTest {
 				need(ship.ready(), "quick rocket should be ready: " + ship.problem() + ship.missing());
 				((BarrelBlockEntity) player(server).level().getBlockEntity(pad.offset(1, 3, 0))).setItem(0, new ItemStack(Items.DIAMOND, 9));
 			});
+			world.getServer().runOnServer(server -> {
+				BlockPos seat = pad.above(3);
+				var was = player(server).level().getBlockState(seat);
+				player(server).level().setBlockAndUpdate(seat, Blocks.OAK_PLANKS.defaultBlockState());
+				Launches.show(player(server), pad);
+				player(server).level().setBlockAndUpdate(seat, was);
+			});
+			context.waitForScreen(PadScreen.class);
+			context.waitTicks(3);
+			context.takeScreenshot("moon_2b_needs_seat");
+			context.setScreen(() -> null);
 			world.getServer().runOnServer(server -> Launches.show(player(server), pad));
 			context.waitForScreen(PadScreen.class);
 			context.waitTicks(3);

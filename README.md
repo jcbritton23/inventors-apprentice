@@ -24,15 +24,29 @@ You need **Minecraft: Java Edition**, version **26.4.1**. Phones, tablets, conso
 
 This is the setup people use to make mods. It's for trying this mod out, and needs no Minecraft purchase. To really play, use the install steps above.
 
+You need about 3 GB free. It uses about 1.5 GB once it's done.
+
 1. On this page, press the green **Code** button, then **Download ZIP**.
 2. Open Downloads. If the file still ends in `.zip`, double-click it to make a folder.
-3. Open **Terminal** (press Command + Space, type `Terminal`, press Return).
-4. Type `bash` and a space. Don't press Return yet.
-5. Drag the file `setup-mac.sh` from the downloaded folder into the Terminal window, then press Return.
+3. Open the `inventors-apprentice-main` folder and find the file named **`setup-mac.sh`**.
+4. Open **Terminal** (press Command + Space, type `Terminal`, press Return).
+5. Type `bash` and a space. Don't press Return yet.
+6. Drag **just the `setup-mac.sh` file**, not the whole folder, into the Terminal window. Then press Return.
+7. If it asks to use your Downloads folder, click **Allow**.
 
-The first time takes a while. It uses about 1.5 GB, all in a folder named `InventorsApprentice` in your home folder. After that, double-click **Play** in that folder. To remove it, delete the folder.
+You'll see "1 of 3 Copying the mod." The first time downloads about 1 GB, then Minecraft opens by itself. Leave the Terminal window open while you play.
 
-To update it, delete the old zip and `inventors-apprentice-main` folder from Downloads, then do the same steps again. Your test worlds are kept.
+**Next time:** open the `InventorsApprentice` folder in your home folder (in Finder, press Command + Shift + H) and double-click **Play**.
+
+**To update:** delete the old zip and `inventors-apprentice-main` folder from Downloads, then do the same steps again. Your test worlds are kept.
+
+**To remove it:** delete the `InventorsApprentice` folder from your home folder. Your test worlds are in there too.
+
+**If Terminal says:**
+
+- **"is a directory":** you dragged in the folder. Open it and drag in `setup-mac.sh` instead.
+- **"No such file or directory":** the file moved or was renamed. Do steps 5 and 6 again.
+- **"STOPPED":** the words after it say what to fix.
 
 ## Start
 
@@ -40,11 +54,11 @@ Make a new world. You start with a Lab: put it down, right-click it, and follow 
 
 In Creative, the Inventor's Apprentice tab has everything else.
 
-## Updating
+## Updating a regular install
 
 Close Minecraft, delete the old `inventors-apprentice` file from `mods`, and put the new one in. Keep the `fabric-api` file. Your inventions are kept, but new things only appear in land and moon you haven't visited yet, so a new world is best.
 
-## If it doesn't work
+## If a regular install doesn't work
 
 - **No Inventor's Apprentice tab, and J does nothing:** you're probably in the normal profile. Pick the Fabric one.
 - **It says something is missing or incompatible:** check that both files are in `mods` and the version is 26.4.1.

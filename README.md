@@ -2,66 +2,76 @@
 
 A Minecraft mod. Mix ordinary items into materials nobody has seen before, name them, build with them, and invent your way to the moon.
 
-This is an early test version. Use a new world, not one you care about.
+## Set it up on Windows
 
-## Install (about 10 minutes, once)
+A grown-up should do this part. It takes about 10 minutes, and you only do it once.
 
-You need **Minecraft: Java Edition**, version **26.4.1**. Phones, tablets, consoles, and Bedrock Edition won't work.
+**You need Minecraft: Java Edition.** This doesn't work with Bedrock Edition (the one called "Minecraft for Windows"), or on consoles, phones, or tablets.
 
-1. **Get Minecraft.** Install the launcher from [minecraft.net](https://www.minecraft.net/download), sign in, and play Java Edition once. Then close the game and the launcher.
-2. **Get Fabric.** Download the installer from [fabricmc.net](https://fabricmc.net/use/installer/) and open it. Choose Minecraft version **26.4.1**, leave the rest alone, and press **Install**.
-3. **Get the mod.** On the [Releases page](../../releases/latest), download both files ending in `.jar`:
-   - `inventors-apprentice-0.5.0.jar`
-   - `fabric-api-0.170.1+26.4.1.jar`
+### 1. Open Minecraft once
 
-   Don't open them. They aren't programs.
-4. **Put both files in the mods folder.** If there's no folder named `mods`, make one.
-   - **Windows:** press Windows key + R, type `%appdata%\.minecraft`, press Enter
-   - **Mac:** in Finder, press Command + Shift + G, type `~/Library/Application Support/minecraft`, press Return
-5. **Play.** Open the launcher, pick the **fabric-loader-26.4.1** profile next to the Play button, and press Play.
+1. Open the Minecraft Launcher and sign in to the account your child plays on.
+2. Pick **Minecraft: Java Edition** on the left and press **Play**.
+3. When you see the title screen, close the game **and** the launcher.
 
-## Free test copy on a Mac
+### 2. Install Fabric
 
-This is the setup people use to make mods. It's for trying this mod out, and needs no Minecraft purchase. To really play, use the install steps above.
+Fabric is a free program that lets Minecraft use mods. The Minecraft Launcher needs to be closed for this step.
 
-You need about 3 GB free. It uses about 1.5 GB once it's done.
+1. Go to **[fabricmc.net/use/installer](https://fabricmc.net/use/installer/)**, press **Download for Windows**, and open the file.
+2. Stay on the **Client** tab. Set Minecraft Version to **26.4.1**, make sure **Create profile** is checked, and leave everything else alone.
+3. Press **Install**. When it says it worked, close it.
 
-1. On this page, press the green **Code** button, then **Download ZIP**.
-2. Open Downloads. If the file still ends in `.zip`, double-click it to make a folder.
-3. Open the `inventors-apprentice-main` folder and find the file named **`setup-mac.sh`**.
-4. Open **Terminal** (press Command + Space, type `Terminal`, press Return).
-5. Type `bash` and a space. Don't press Return yet.
-6. Drag **just the `setup-mac.sh` file**, not the whole folder, into the Terminal window. Then press Return.
-7. If it asks to use your Downloads folder, click **Allow**.
+### 3. Download two files
 
-You'll see "1 of 3 Copying the mod." The first time downloads about 1 GB, then Minecraft opens by itself. Leave the Terminal window open while you play.
+Click each one. If the browser warns you about this type of file, choose **Keep**.
 
-**Next time:** open the `InventorsApprentice` folder in your home folder (in Finder, press Command + Shift + H) and double-click **Play**.
+- **[inventors-apprentice-0.5.0.jar](https://github.com/jcbritton23/inventors-apprentice/releases/download/v0.5.0/inventors-apprentice-0.5.0.jar)** (the mod)
+- **[fabric-api-0.170.1+26.4.1.jar](https://github.com/jcbritton23/inventors-apprentice/releases/download/v0.5.0/fabric-api-0.170.1%2B26.4.1.jar)** (it needs this to run)
 
-**To update:** delete the old zip and `inventors-apprentice-main` folder from Downloads, then do the same steps again. Your test worlds are kept.
+Don't open them. They just need to go in the right folder.
 
-**To remove it:** delete the `InventorsApprentice` folder from your home folder. Your test worlds are in there too.
+### 4. Put both files in the mods folder
 
-**If Terminal says:**
+1. Press the **Windows key + R**, type `%appdata%\.minecraft`, and press **Enter**. A folder opens.
+2. Look for a folder named **mods**. If there isn't one, right-click an empty spot, choose **New**, then **Folder**, and name it `mods`.
+3. Open **mods** and drag both files in from Downloads.
 
-- **"is a directory":** you dragged in the folder. Open it and drag in `setup-mac.sh` instead.
-- **"No such file or directory":** the file moved or was renamed. Do steps 5 and 6 again.
-- **"STOPPED":** the words after it say what to fix.
+### 5. Play
 
-## Start
+1. Open the Minecraft Launcher and pick **Minecraft: Java Edition**.
+2. Next to the Play button, change the version to **fabric-loader-26.4.1**.
+3. Press **Play**, choose **Singleplayer**, and make a **new world**.
 
-Make a new world. You start with a Lab: put it down, right-click it, and follow the hints. Press **J** for help.
+Pick that same version every time you want to play with the mod.
+
+## How to play
+
+You start with a **Lab**. Put it down, right-click it, and follow the hints on the screen. Press **J** any time for help and your Journal.
 
 In Creative, the Inventor's Apprentice tab has everything else.
 
-## Updating a regular install
+This is an early test version, so use a new world, not one you care about.
 
-Close Minecraft, delete the old `inventors-apprentice` file from `mods`, and put the new one in. Keep the `fabric-api` file. Your inventions are kept, but new things only appear in land and moon you haven't visited yet, so a new world is best.
+## If something goes wrong
 
-## If a regular install doesn't work
+- **You don't have a Lab, and J does nothing:** you're in regular Minecraft. Close it and pick **fabric-loader-26.4.1** next to the Play button.
+- **It says a mod is missing or incompatible:** make sure both files are in `mods`, and that you picked version 26.4.1 in step 2.
+- **fabric-loader-26.4.1 isn't in the list:** close the launcher and do step 2 again.
+- **Anything else:** take a photo of the screen and send it to whoever gave you this link.
 
-- **No Inventor's Apprentice tab, and J does nothing:** you're probably in the normal profile. Pick the Fabric one.
-- **It says something is missing or incompatible:** check that both files are in `mods` and the version is 26.4.1.
-- **To remove it:** delete the two files from `mods`.
+## Getting a new version
 
-Fabric API is made by the [FabricMC project](https://github.com/FabricMC/fabric) and shared under the Apache 2.0 license.
+Close Minecraft. In the `mods` folder, delete the old `inventors-apprentice` file and put the new one in. Keep the `fabric-api` file. Saved worlds and inventions are kept, but a new world is best, since new things only show up in places you haven't been yet.
+
+## Removing it
+
+Delete the two files from `mods`. To play regular Minecraft, pick **Latest Release** next to the Play button. Don't open your Inventor's Apprentice worlds without the mod, or the things you made in them will disappear.
+
+## On a Mac
+
+The steps are the same, except for the folder in step 4: in Finder, press Command + Shift + G, type `~/Library/Application Support/minecraft`, and press Return. There's also a [test copy for trying the mod](MAC-TEST.md).
+
+---
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Fabric API is made by the [FabricMC project](https://github.com/FabricMC/fabric) and shared under the Apache 2.0 license.

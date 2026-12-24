@@ -11,7 +11,7 @@ You need **Minecraft: Java Edition**, version **26.4.1**. Phones, tablets, conso
 1. **Get Minecraft.** Install the launcher from [minecraft.net](https://www.minecraft.net/download), sign in, and play Java Edition once. Then close the game and the launcher.
 2. **Get Fabric.** Download the installer from [fabricmc.net](https://fabricmc.net/use/installer/) and open it. Choose Minecraft version **26.4.1**, leave the rest alone, and press **Install**.
 3. **Get the mod.** On the [Releases page](../../releases/latest), download both files ending in `.jar`:
-   - `inventors-apprentice-0.2.1.jar`
+   - `inventors-apprentice-0.3.0.jar`
    - `fabric-api-0.170.1+26.4.1.jar`
 
    Don't open them. They aren't programs.

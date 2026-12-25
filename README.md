@@ -26,8 +26,8 @@ Fabric is a free program that lets Minecraft use mods. The Minecraft Launcher ne
 
 Click each one. If the browser warns you about this type of file, choose **Keep**.
 
-- **[inventors-apprentice-0.5.3.jar](https://github.com/jcbritton23/inventors-apprentice/releases/download/v0.5.3/inventors-apprentice-0.5.3.jar)** (the mod)
-- **[fabric-api-0.170.1+26.4.1.jar](https://github.com/jcbritton23/inventors-apprentice/releases/download/v0.5.3/fabric-api-0.170.1%2B26.4.1.jar)** (it needs this to run)
+- **[inventors-apprentice-0.6.0.jar](https://github.com/jcbritton23/inventors-apprentice/releases/download/v0.6.0/inventors-apprentice-0.6.0.jar)** (the mod)
+- **[fabric-api-0.170.1+26.4.1.jar](https://github.com/jcbritton23/inventors-apprentice/releases/download/v0.6.0/fabric-api-0.170.1%2B26.4.1.jar)** (it needs this to run)
 
 Don't open them. They just need to go in the right folder.
 
@@ -62,7 +62,11 @@ This is an early test version, so use a new world, not one you care about.
 
 ## Getting a new version
 
-Close Minecraft. In the `mods` folder, delete the old `inventors-apprentice` file and put the new one in. Keep the `fabric-api` file. Saved worlds and inventions are kept, but a new world is best, since new things only show up in places you haven't been yet.
+When there's a new version, a button shows up on the mod's opening picture: **New version! Press to get it**. Press it, wait for "Got it!", then close Minecraft and open it again. Saved worlds and inventions are kept.
+
+Each time the game opens, the mod asks GitHub whether there's a new version. It only downloads one if you press the button.
+
+If the button says it needs a grown-up, the new version is for a newer Minecraft. Do steps 2 to 5 again.
 
 ## Removing it
 

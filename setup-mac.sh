@@ -53,8 +53,23 @@ fi
 
 cat > "$DEST/Play.command" <<'PLAY'
 #!/bin/bash
-# Opens the free test copy. Worlds are kept in mod/run.
-cd "$(dirname "$0")/mod" || exit 1
+# Gets the newest version if there is one, then opens the free test copy. Worlds are kept in mod/run.
+HOME_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$HOME_DIR/mod" || exit 1
+WEB="${INVENTORS_WEB:-https://github.com/jcbritton23/inventors-apprentice}"
+if [ -z "${INVENTORS_UPDATED:-}" ]; then
+  export INVENTORS_UPDATED=1
+  OLD="$(sed -n 's/^version=//p' gradle.properties)"
+  NEW="$(curl -fsSL --max-time 8 "$WEB/raw/main/mod/gradle.properties" 2>/dev/null | sed -n 's/^version=//p')"
+  if echo "$NEW" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' && [ "$NEW" != "$OLD" ]; then
+    echo "Getting version $NEW (you have $OLD). Your worlds are kept."
+    NEWDIR="$(mktemp -d)"
+    if curl -fsSL --max-time 180 -o "$NEWDIR/new.tgz" "$WEB/archive/refs/heads/main.tar.gz" && tar -xzf "$NEWDIR/new.tgz" -C "$NEWDIR" && [ -f "$NEWDIR/inventors-apprentice-main/setup-mac.sh" ]; then
+      INVENTORS_HOME="$HOME_DIR" exec bash "$NEWDIR/inventors-apprentice-main/setup-mac.sh"
+    fi
+    echo "That didn't work, so here's the version you have."
+  fi
+fi
 export JAVA_HOME="$PWD/../tools/jdk/Contents/Home" GRADLE_USER_HOME="$PWD/../tools/gradle"
 exec sh ./gradlew runClient --console=plain
 PLAY

@@ -16,7 +16,7 @@ You'll see "1 of 3 Copying the mod." The first time downloads about 1 GB, which 
 
 **Next time:** open the `InventorsApprentice` folder in your home folder (in Finder, press Command + Shift + H) and double-click **Play**.
 
-**To update:** delete the old zip and `inventors-apprentice-main` folder from Downloads, then do the same steps again. Your test worlds are kept.
+**To update:** just open **Play**. It gets the newest version by itself. Your test worlds are kept.
 
 **To see the meteorite right away:** in a Creative world, press **T**, type `/meteor`, and press Return.
 

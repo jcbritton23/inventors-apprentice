@@ -45,6 +45,7 @@ public class InventorsApprenticeClient implements ClientModInitializer {
 		MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, ModContent.LAB_MENU, LabScreen::new);
 		Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, InventorsApprentice.id("invention"), InventionTint.MAP_CODEC);
 		Registry.register(BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, InventorsApprentice.id("shape"), InventionShape.TYPE);
+		Opening.register();
 		KeyMapping journal = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.inventors_apprentice.journal", InputConstants.KEY_J,
 				KeyMapping.Category.register(InventorsApprentice.id("main"))));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {

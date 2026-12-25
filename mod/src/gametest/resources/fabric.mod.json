@@ -10,6 +10,7 @@
       "inventorsapprentice.test.PowerTests"
     ],
     "fabric-client-gametest": [
+      "inventorsapprentice.test.OpeningPicture",
       "inventorsapprentice.test.FirstMinutes",
       "inventorsapprentice.test.MoonLife",
       "inventorsapprentice.test.MoonTrip",

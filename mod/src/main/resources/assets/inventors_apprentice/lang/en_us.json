@@ -28,7 +28,7 @@
   "lab.inventors_apprentice.status0": "Add two things",
   "lab.inventors_apprentice.status1": "Ready to mix",
   "lab.inventors_apprentice.status2": "TOO MUCH POWER!",
-  "lab.inventors_apprentice.status3": "That does nothing... yet",
+  "lab.inventors_apprentice.status3": "That doesn't mix. Try another!",
   "lab.inventors_apprentice.status4": "Take your invention first",
   "lab.inventors_apprentice.result1": "You made something new!",
   "lab.inventors_apprentice.result4": "Oops. Chicken.",
@@ -107,7 +107,7 @@
   "help.inventors_apprentice.lab": "1. Your Lab",
   "help.inventors_apprentice.lab.text": "You start with one! Put it down and right-click it.\n\nWant another? You need a torch, a crafting table, and 5 cobblestone.",
   "help.inventors_apprentice.mix": "2. Mix",
-  "help.inventors_apprentice.mix.text": "Put something on each side of the + and press Mix. Wool, slime, torches, feathers, iron, and lots of other things work. If something doesn't work, the Lab tells you and you keep it.\n\nChange the amounts and you can get something different. The same mix always makes the same thing.\n\nYour inventions can go back in the Lab too!",
+  "help.inventors_apprentice.mix.text": "Put something on each side of the + and press Mix. The next page shows what works.\n\nChange the amounts and you can get something different. The same mix always makes the same thing.\n\nYour inventions can go back in the Lab too!",
   "help.inventors_apprentice.name": "3. Name it",
   "help.inventors_apprentice.name.text": "When you make something new, the Lab asks what you want to call it. Just start typing! Press Enter and you're done: the name is saved and your invention goes into your items. Can't think of one? Press Silly name. The square next to it changes the color.\n\nPress J to open your Journal. It remembers everything you invent and how you made it, and you can change names there too.",
   "help.inventors_apprentice.craft": "4. Build with it",
@@ -358,5 +358,8 @@
   "help.inventors_apprentice.moon_lab.text": "A Lab that only works on the moon. It makes moon powers, like Giant, more often.",
   "help.inventors_apprentice.gate": "Moon Gates",
   "help.inventors_apprentice.gate.text": "This makes 2. Put one on Earth and one on the moon. Stand on one to travel for free!",
-  "help.inventors_apprentice.yours": "of your material"
+  "help.inventors_apprentice.yours": "of your material",
+  "help.inventors_apprentice.what": "What can I mix?",
+  "help.inventors_apprentice.what.text": "Any two of these! Each one gives its power. The first picture is the easiest to get. Point at a picture to see its name.",
+  "help.inventors_apprentice.mixables": "Mix any of these:"
 }

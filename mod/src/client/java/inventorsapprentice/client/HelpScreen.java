@@ -18,7 +18,7 @@ import net.minecraft.world.item.Items;
 
 /** Short pages on how everything works, opened from the Journal. */
 public class HelpScreen extends Screen {
-	private static final List<String> PAGES = List.of("start", "lab", "mix", "name", "craft", "more", "secrets", "moon", "there", "moon_lab", "gate", "cloak");
+	private static final List<String> PAGES = List.of("start", "lab", "mix", "what", "name", "craft", "more", "secrets", "moon", "there", "moon_lab", "gate", "cloak");
 	private static final int WIDE = 260, TALL = 196, INK = 0xFF3A2A1C, FAINT = 0xFF8A7558;
 	private int page;
 
@@ -83,6 +83,13 @@ public class HelpScreen extends Screen {
 		ItemStack m = ModContent.make(ModContent.MATERIAL, profile, 1), no = ItemStack.EMPTY;
 		ItemStack flip = new ItemStack(MoonContent.FLIPSTONE), blink = new ItemStack(MoonContent.BLINKSTONE), snooze = new ItemStack(MoonContent.SNOOZESTONE), rock = new ItemStack(MoonContent.MOON_ROCK), metal = new ItemStack(MoonContent.STARMETAL);
 		switch (name) {
+			case "what" -> {
+				int row = 0;
+				for (Map.Entry<String, List<ItemStack>> e : Mixables.rows(false).entrySet()) {
+					Mixables.row(graphics, font, left() + 12 + row / 5 * 122, top() + 78 + row % 5 * 18, e.getKey(), e.getValue(), INK);
+					row++;
+				}
+			}
 			case "lab" -> listed(graphics, new ItemStack(ModContent.LAB_ITEM), no, new ItemStack(Items.TORCH), no, stone, new ItemStack(Items.CRAFTING_TABLE), stone, stone, stone, stone);
 			case "craft" -> {
 				grid(graphics, left() + 8, y, ModContent.make(ModContent.INVENTION_BLOCK_ITEM, profile, 1), m, m, no, m, m, no, no, no, no);

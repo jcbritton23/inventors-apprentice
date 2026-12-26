@@ -101,9 +101,23 @@ public class LabScreen extends AbstractContainerScreen<LabMenu> {
 		graphics.fill(leftPos + 59, topPos + 19, leftPos + 59 + filled, topPos + 24, color);
 	}
 
+	/** What works in the Lab is listed on the left, when there is room and tips are on. Help has the same list. */
+	private boolean listFits() {
+		return Tips.on() && listLeft() >= 2;
+	}
+
+	private int listLeft() {
+		return leftPos - Mixables.WIDE - 5;
+	}
+
+	private int listTop() {
+		return Math.max(3, topPos + (imageHeight - Mixables.tall(menu.moon())) / 2);
+	}
+
 	/** The naming strip sits above the panel, so clicking it must not throw the item he is holding. */
 	@Override
 	protected boolean hasClickedOutside(double x, double y) {
+		if (listFits() && x >= listLeft() && x < listLeft() + Mixables.WIDE && y >= listTop() && y < listTop() + Mixables.tall(menu.moon())) return false;
 		return super.hasClickedOutside(x, y) && tag.widgets().stream().noneMatch(w -> w.isMouseOver(x, y));
 	}
 
@@ -115,6 +129,7 @@ public class LabScreen extends AbstractContainerScreen<LabMenu> {
 		Profile now = menu.busy() ? null : menu.made().get(ModContent.PROFILE);
 		Profile show = menu.busy() ? null : now != null ? now : last;
 		int side = leftPos + imageWidth + 6;
+		if (listFits()) Mixables.panel(graphics, font, listLeft(), listTop(), menu.moon());
 		if (show != null && side + Forms.WIDE < width) Forms.panel(graphics, font, side, topPos, show, Known.color(show));
 		if (now != null) {
 			if (tag.taken() || menu.isNew() && (tag.unnamed() || getFocused() == tag.box)) {

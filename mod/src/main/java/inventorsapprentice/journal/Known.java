@@ -39,11 +39,6 @@ public final class Known {
 		return profile == null ? null : ENTRIES.get(profile.key());
 	}
 
-	/** True once this item is in any recipe he has made. */
-	public static boolean tried(String item) {
-		return ENTRIES.values().stream().flatMap(e -> e.recipes().stream()).anyMatch(r -> r.contains("*" + item + "+") || r.endsWith("*" + item));
-	}
-
 	/** Newest first. */
 	public static List<Entry> all() {
 		return ORDER.reversed().stream().map(ENTRIES::get).toList();

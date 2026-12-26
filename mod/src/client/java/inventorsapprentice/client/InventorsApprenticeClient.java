@@ -21,7 +21,6 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.fabricmc.api.ClientModInitializer;
@@ -79,9 +78,7 @@ public class InventorsApprenticeClient implements ClientModInitializer {
 			Profile profile = ModContent.isInvention(stack) ? null : ModContent.ingredient(stack);
 			if (profile == null || Minecraft.getInstance().player == null) return;
 			MutableComponent text = Component.translatable("lab.inventors_apprentice.ingredient").withStyle(ChatFormatting.DARK_GREEN);
-			if (Known.tried(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString())) {
-				profile.traits().keySet().forEach(t -> text.append(" ").append(InventionText.trait(t)).append(" " + profile.level(t)));
-			} else text.append(" ???");
+			profile.traits().keySet().forEach(t -> text.append(" ").append(InventionText.trait(t)).append(" " + profile.level(t)));
 			lines.add(text);
 		});
 		BlockColorRegistry.register(List.of(new BlockTintSource() {

@@ -79,6 +79,7 @@ public class FirstMinutes implements FabricClientGameTest {
 			context.waitForScreen(LabScreen.class);
 			context.waitTicks(5);
 			context.takeScreenshot("first_4_lab");
+			context.runOnClient(client -> inventorsapprentice.client.MixablesCheck.run());
 			move(context, find(context, 3, s -> s.is(Items.GUNPOWDER)), 0);
 			move(context, find(context, 3, s -> s.is(Items.TORCH)), 1);
 			context.takeScreenshot("first_5_ready");

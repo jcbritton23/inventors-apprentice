@@ -159,10 +159,16 @@ public class LabScreenshots implements FabricClientGameTest {
 			context.waitTicks(3);
 			context.takeScreenshot("7c_journal_again");
 			context.clickScreenButton("help.inventors_apprentice.help");
-			for (int page = 1; page <= 12; page++) {
+			for (int page = 1; page <= 13; page++) {
 				context.waitTicks(3);
 				context.takeScreenshot("8_help_" + page);
-				if (page < 12) context.clickScreenButton("help.inventors_apprentice.next");
+				if (page == 4) {
+					context.getInput().setCursorPos(364, 250);
+					context.waitTicks(3);
+					context.takeScreenshot("8_help_point");
+					context.getInput().setCursorPos(2, 2);
+				}
+				if (page < 13) context.clickScreenButton("help.inventors_apprentice.next");
 			}
 			context.setScreen(() -> null);
 			world.getServer().runOnServer(server -> Journal.of(server).rename(server, MATERIALS[1], "Paint Test", 0xF4F4F4));

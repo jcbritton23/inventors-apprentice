@@ -52,19 +52,27 @@ public class LabTests {
 				.map(r -> r.value().assemble(input)).orElse(ItemStack.EMPTY);
 	}
 
-	/** Does exactly what the Rocket page says, with the ingredient it pictures. */
+	/** Does exactly what the Rocket page says, step by step, until it says to craft the part. */
 	@GameTest
 	public void rocketHintsReallyWork(GameTestHelper test) {
-		for (String part : Rules.get().rocket().keySet()) {
+		for (String part : Clues.PARTS) {
 			List<Entry> made = new java.util.ArrayList<>();
-			for (int step = 0; step < 5; step++) {
-				Clues.Hint hint = Clues.next(made, part);
-				if (hint == null) break;
-				Profile a = hint.mix().isEmpty() ? ModContent.ingredient(Clues.example(hint.traits().getFirst())) : hint.mix().getFirst();
-				Profile b = hint.mix().isEmpty() ? ModContent.ingredient(Clues.example(hint.traits().getLast())) : hint.mix().getLast();
-				made.add(new Entry(Mixer.mix(a, hint.mix().isEmpty() ? 1 : 2, b, 1).profile().key(), "", -1, "Tester", List.of()));
+			java.util.Map<Profile, Integer> bag = new java.util.HashMap<>();
+			int mixes = 0;
+			while (Clues.ready(made, part, p -> bag.getOrDefault(p, 0)) == null && mixes++ < 12) {
+				Clues.Step step = Clues.steps(made, part, p -> bag.getOrDefault(p, 0)).stream().filter(s -> !s.done()).findFirst().orElseThrow();
+				Profile a = ModContent.ingredient(step.first()), b = ModContent.ingredient(step.second());
+				Profile result = Mixer.mix(a, step.join() ? 2 : 1, b, 1).profile();
+				if (step.join()) {
+					bag.merge(a, -2, Integer::sum);
+					bag.merge(b, -1, Integer::sum);
+					check(test, bag.get(a) >= 0 && bag.get(b) >= 0, "the steps used more than he had for a " + part);
+				}
+				bag.merge(result, step.join() ? 3 : 8, Integer::sum);
+				if (made.stream().noneMatch(e -> e.key().equals(result.key()))) made.add(new Entry(result.key(), "", -1, "Tester", List.of()));
 			}
-			check(test, Clues.next(made, part) == null, "the hints never made a " + part + ": " + made);
+			check(test, Clues.ready(made, part, p -> bag.getOrDefault(p, 0)) != null, "the steps never made a " + part + ": " + bag);
+			check(test, mixes <= (Clues.steps(List.of(), part, p -> 0).size() == 1 ? 1 : 5), part + " took " + mixes + " mixes");
 		}
 		test.succeed();
 	}

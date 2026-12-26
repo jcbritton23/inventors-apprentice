@@ -13,9 +13,7 @@ import inventorsapprentice.moon.Launches;
 import inventorsapprentice.moon.Meteors;
 import inventorsapprentice.moon.MoonContent;
 import inventorsapprentice.moon.Ship;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -26,12 +24,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 
 /** Everything invented in this world: names, traits, and how to make each one again. */
 public class JournalScreen extends Screen {
-	private static final int WIDE = 340, TALL = 216, ROWS = 7, PAPER = 0xFFEFE3C4, INK = 0xFF3A2A1C, FAINT = 0xFF8A7558, SECRET = 0xFF9020B0;
+	private static final int WIDE = 340, TALL = 216, ROWS = 7, PAPER = 0xFFEFE3C4, INK = 0xFF3A2A1C, FAINT = 0xFF8A7558, SECRET = 0xFF9020B0, DONE = 0xFF207030;
 	private int page;
-	private static final Map<String, String> SHAPES = Map.of("hull", "MMMM MMMM", "engine", "MMMMRMM M", "fuel_tank", "MM MM MM ", "window", " M MMM M ");
 	private enum View { INVENTIONS, ROCKET, SHIP }
 	private View view = View.INVENTIONS;
 	private String chosen = "";
@@ -64,7 +62,7 @@ public class JournalScreen extends Screen {
 		boolean creative = minecraft.player != null && minecraft.player.hasInfiniteMaterials();
 		if (view != View.INVENTIONS) go(PadScreen.line("inventions"), View.INVENTIONS, left() + WIDE - 76, top() + 4, 70);
 		else if (Known.story().plans() || creative) go(PadScreen.line("rocket"), View.ROCKET, left() + WIDE - 76, top() + 4, 70);
-		if (view == View.ROCKET) go(PadScreen.line("own_ship"), View.SHIP, left() + WIDE - 216, top() + 4, 92);
+		if (view == View.ROCKET) go(PadScreen.line("fly_next"), View.SHIP, left() + WIDE - 216, top() + 4, 92);
 		if (view == View.SHIP) go(PadScreen.line("parts"), View.ROCKET, left() + WIDE - 216, top() + 4, 92);
 		addRenderableWidget(Button.builder(Tips.line("help"), b -> minecraft.gui.setScreen(new HelpScreen())).bounds(left() + WIDE - 120, top() + 4, 40, 18).build());
 		if (view == View.INVENTIONS && minecraft.player != null && MoonContent.onMoon(minecraft.player)) {
@@ -211,58 +209,81 @@ public class JournalScreen extends Screen {
 		}
 	}
 
-	/** How to build a ship of his own, and the seat it needs. */
+	/** From four finished parts to the moon, with the two things he still has to craft. */
 	private void drawShip(GuiGraphicsExtractor graphics) {
-		graphics.text(font, PadScreen.line("own_ship"), left() + 8, top() + 10, INK, false);
-		int y = top() + 34;
-		for (int step = 1; step <= 4; step++) {
-			for (var text : font.split(PadScreen.line("own_ship." + step, Ship.REACH * 2 + 1, Ship.TALL), WIDE - 24)) {
-				graphics.text(font, text, left() + 12, y, INK, false);
-				y += 11;
+		graphics.text(font, PadScreen.line("fly"), left() + 8, top() + 10, INK, false);
+		int y = top() + 30;
+		for (String step : List.of("1", "2", "3", "own")) {
+			for (var text : font.split(PadScreen.line("fly." + step, Ship.REACH * 2 + 1, Ship.TALL), WIDE - 24)) {
+				graphics.text(font, text, left() + 12, y, step.equals("own") ? 0xFF207030 : INK, false);
+				y += 10;
 			}
-			y += 7;
+			y += 5;
 		}
-		graphics.text(font, PadScreen.line("seat_recipe"), left() + 12, y + 2, FAINT, false);
-		PadScreen.seatRecipe(graphics, left() + 12, y + 15);
-		graphics.text(font, PadScreen.line("seat_made_of"), left() + 76, y + 36, INK, false);
+		y = top() + TALL - 72;
+		graphics.text(font, Component.translatable("block.inventors_apprentice.launch_pad"), left() + 12, y, FAINT, false);
+		PadScreen.padRecipe(graphics, left() + 12, y + 11);
+		graphics.text(font, Component.translatable("block.inventors_apprentice.seat"), left() + 172, y, FAINT, false);
+		PadScreen.seatRecipe(graphics, left() + 172, y + 11);
+		graphics.text(font, PadScreen.line("own_only"), left() + 232, y + 32, FAINT, false);
 	}
 
-	/** What each rocket part needs, how to craft it, and his closest material so far. */
+	private int held(Profile profile) {
+		int found = 0;
+		for (int i = 0; i < minecraft.player.getInventory().getContainerSize(); i++) {
+			ItemStack stack = minecraft.player.getInventory().getItem(i);
+			if (stack.is(ModContent.MATERIAL) && profile.equals(stack.get(ModContent.PROFILE))) found += stack.getCount();
+		}
+		return found;
+	}
+
+	private String name(Profile profile, int room) {
+		String name = InventionText.name(profile, "Material").getString();
+		return font.width(name) <= room ? name : font.plainSubstrByWidth(name, room - 6) + "...";
+	}
+
+	/** Every step for every part, checked off as he goes, counting what he carries. */
 	private void drawRocket(GuiGraphicsExtractor graphics) {
 		graphics.text(font, PadScreen.line("parts"), left() + 8, top() + 10, INK, false);
-		int y = top() + 30;
-		for (String part : MoonContent.parts().keySet()) {
-			Entry best = Known.all().stream().min(Comparator.comparingInt(e -> MoonContent.shortBy(e.profile(), part))).orElse(null);
-			boolean done = best != null && MoonContent.qualifies(best.profile(), part);
+		boolean all = Clues.PARTS.stream().allMatch(part -> minecraft.player.getInventory().countItem(MoonContent.parts().get(part)) > 0);
+		graphics.text(font, PadScreen.line(all ? "all_done" : "two_steps"), left() + 8, top() + 26, all ? DONE : INK, false);
+		int y = top() + 40;
+		for (String part : Clues.PARTS) {
+			boolean finished = minecraft.player.getInventory().countItem(MoonContent.parts().get(part)) > 0;
+			Profile ready = Clues.ready(Known.all(), part, this::held);
 			for (int i = 0; i < 9; i++) {
-				char c = SHAPES.get(part).charAt(i);
+				char c = Clues.SHAPES.get(part).charAt(i);
 				int x = left() + 10 + i % 3 * 12, at = y + i / 3 * 12;
-				graphics.fill(x, at, x + 11, at + 11, c == 'M' ? done ? 0xFF000000 | Known.color(best.profile()) : 0xFFB8A078 : c == 'R' ? 0xFFC02020 : 0xFFDDCDA6);
+				graphics.fill(x, at, x + 11, at + 11, c == 'M' ? finished ? 0xFF6FA860 : ready != null ? 0xFF000000 | Known.color(ready) : 0xFFB8A078 : c == 'R' ? 0xFFC02020 : 0xFFDDCDA6);
 			}
 			MutableComponent needs = Component.empty().append(PadScreen.line(part)).append(": ");
 			Rules.get().rocket().get(part).forEach((trait, level) -> {
 				if (needs.getSiblings().size() > 2) needs.append(", ");
 				needs.append(InventionText.trait(trait).append(" " + level));
 			});
-			graphics.text(font, needs, left() + 54, y + 2, INK, false);
-			int at = y + 13;
-			if (done) {
-				graphics.text(font, PadScreen.line("good", InventionText.name(best.profile(), "Material")), left() + 54, at, 0xFF207030, false);
-			} else {
-				Clues.Hint hint = Clues.next(Known.all(), part);
-				Object[] words = hint.mix().isEmpty() ? hint.traits().stream().map(InventionText::trait).toArray() : hint.mix().stream().map(p -> InventionText.name(p, "Material")).toArray();
-				for (var text : font.split(PadScreen.line("hint." + hint.key(), words), WIDE - 54 - 46)) {
-					graphics.text(font, text, left() + 54, at, 0xFFA04800, false);
+			int x = left() + 54, at = y + 1;
+			graphics.text(font, needs, x, at, INK, false);
+			if (finished) graphics.text(font, PadScreen.line("part_done"), x, at + 11, DONE, false);
+			else if (ready != null) {
+				graphics.text(font, PadScreen.line("have", held(ready), name(ready, 170)), x, at + 11, DONE, false);
+				graphics.text(font, PadScreen.line("craft_it", Clues.pieces(part)), x, at + 21, DONE, false);
+			}
+			else {
+				List<Clues.Step> steps = Clues.steps(Known.all(), part, this::held);
+				for (int i = 0; i < steps.size(); i++) {
+					Clues.Step step = steps.get(i);
 					at += 10;
-				}
-				int x = left() + WIDE - 24;
-				for (int i = hint.traits().size() - 1; i >= 0; i--, x -= 18) {
-					graphics.fakeItem(hint.mix().isEmpty() ? Clues.example(hint.traits().get(i)) : ModContent.make(ModContent.MATERIAL, hint.mix().get(i), 1), x, y + 10);
+					Component text;
+					if (steps.size() == 1) text = PadScreen.line("step.only", step.first().getHoverName(), step.second().getHoverName());
+					else if (!step.join()) text = PadScreen.line("step.mix", i + 1, step.first().getHoverName(), step.second().getHoverName());
+					else text = PadScreen.line("step.join", step.need());
+					if (step.made() != null) text = text.copy().append(step.done() ? PadScreen.line("step.done", name(step.made(), 76)) : PadScreen.line("step.more", step.have(), step.need()));
+					graphics.text(font, text, x, at, step.done() ? DONE : 0xFFA04800, false);
 				}
 			}
-			y += 42;
+			y += 41;
 		}
-		graphics.text(font, PadScreen.line("redstone"), left() + 8, top() + TALL - 14, FAINT, false);
+		graphics.text(font, PadScreen.line("redstone"), left() + 8, top() + TALL - 11, FAINT, false);
 	}
 
 	/** Turns "2*minecraft:redstone+1*@bouncy=60" into "2 Redstone Dust + 1 Bouncy Material". */

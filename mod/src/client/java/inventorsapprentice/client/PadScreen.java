@@ -26,13 +26,28 @@ public class PadScreen extends Screen {
 		return Component.translatable("moon.inventors_apprentice." + key, values);
 	}
 
-	/** The seat's crafting shape, drawn as a 3 by 3 grid of real items. */
 	static void seatRecipe(GuiGraphicsExtractor graphics, int x, int y) {
+		recipe(graphics, x, y, "W  WW PP ");
+	}
+
+	static void padRecipe(GuiGraphicsExtractor graphics, int x, int y) {
+		recipe(graphics, x, y, "IIICRCCCC");
+	}
+
+	/** A crafting shape, drawn as a 3 by 3 grid of real items. */
+	private static void recipe(GuiGraphicsExtractor graphics, int x, int y, String shape) {
 		for (int i = 0; i < 9; i++) {
 			int at = x + i % 3 * 18, down = y + i / 3 * 18;
 			graphics.fill(at, down, at + 17, down + 17, 0xFF8B8B8B);
-			char c = "W  WW PP ".charAt(i);
-			if (c != ' ') graphics.fakeItem(new ItemStack(c == 'W' ? Items.WOOL.asList().getFirst() : Items.OAK_PLANKS), at, down);
+			switch (shape.charAt(i)) {
+				case 'W' -> graphics.fakeItem(new ItemStack(Items.WOOL.asList().getFirst()), at, down);
+				case 'P' -> graphics.fakeItem(new ItemStack(Items.OAK_PLANKS), at, down);
+				case 'I' -> graphics.fakeItem(new ItemStack(Items.IRON_INGOT), at, down);
+				case 'R' -> graphics.fakeItem(new ItemStack(Items.REDSTONE), at, down);
+				case 'C' -> graphics.fakeItem(new ItemStack(Items.COBBLESTONE), at, down);
+				default -> {
+				}
+			}
 		}
 	}
 

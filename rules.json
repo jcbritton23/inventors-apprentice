@@ -47,6 +47,6 @@
     "inventors_apprentice:moon_dust": {"tier": "moon", "traits": {"floaty": 60}},
     "inventors_apprentice:moon_rock": {"tier": "moon", "traits": {"tough": 80}}
   },
-  "rocket": {"hull": {"heat_proof": 3, "floaty": 2}, "engine": {"explosive": 2, "tough": 3}, "fuel_tank": {"tough": 2}, "window": {"see_through": 2, "tough": 1}},
+  "rocket": {"hull": {"heat_proof": 2, "floaty": 2}, "engine": {"tough": 2, "explosive": 2}, "fuel_tank": {"tough": 2}, "window": {"see_through": 2, "tough": 1}},
   "surroundings": {"minecraft:water": {"slippery": 60}, "minecraft:lava": {"explosive": 60}, "minecraft:ice": {"slippery": 60}, "minecraft:packed_ice": {"slippery": 60}, "minecraft:campfire": {"heat_proof": 60}, "minecraft:slime_block": {"bouncy": 90}, "minecraft:redstone_block": {"electric": 90}, "minecraft:redstone_wire": {"electric": 60}, "minecraft:lightning_rod": {"electric": 60}, "minecraft:bell": {"echo": 60}, "minecraft:jukebox": {"echo": 60}}
 }

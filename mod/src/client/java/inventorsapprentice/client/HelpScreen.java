@@ -3,16 +3,22 @@ package inventorsapprentice.client;
 import inventorsapprentice.content.ModContent;
 import inventorsapprentice.moon.MoonContent;
 import inventorsapprentice.rules.Profile;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /** Short pages on how everything works, opened from the Journal. */
 public class HelpScreen extends Screen {
-	private static final List<String> PAGES = List.of("start", "lab", "mix", "name", "craft", "more", "secrets", "moon", "there", "cloak");
+	private static final List<String> PAGES = List.of("start", "lab", "mix", "name", "craft", "more", "secrets", "moon", "there", "moon_lab", "gate", "cloak");
 	private static final int WIDE = 260, TALL = 196, INK = 0xFF3A2A1C, FAINT = 0xFF8A7558;
 	private int page;
 
@@ -75,8 +81,9 @@ public class HelpScreen extends Screen {
 		ItemStack stone = new ItemStack(Items.COBBLESTONE), dust = new ItemStack(Items.REDSTONE), iron = new ItemStack(Items.IRON_INGOT);
 		Profile profile = Profile.parse("bouncy=90");
 		ItemStack m = ModContent.make(ModContent.MATERIAL, profile, 1), no = ItemStack.EMPTY;
+		ItemStack flip = new ItemStack(MoonContent.FLIPSTONE), blink = new ItemStack(MoonContent.BLINKSTONE), snooze = new ItemStack(MoonContent.SNOOZESTONE), rock = new ItemStack(MoonContent.MOON_ROCK), metal = new ItemStack(MoonContent.STARMETAL);
 		switch (name) {
-			case "lab" -> grid(graphics, left() + 85, y, new ItemStack(ModContent.LAB_ITEM), no, new ItemStack(Items.TORCH), no, stone, new ItemStack(Items.CRAFTING_TABLE), stone, stone, stone, stone);
+			case "lab" -> listed(graphics, new ItemStack(ModContent.LAB_ITEM), no, new ItemStack(Items.TORCH), no, stone, new ItemStack(Items.CRAFTING_TABLE), stone, stone, stone, stone);
 			case "craft" -> {
 				grid(graphics, left() + 8, y, ModContent.make(ModContent.INVENTION_BLOCK_ITEM, profile, 1), m, m, no, m, m, no, no, no, no);
 				grid(graphics, left() + 90, y, ModContent.make(ModContent.BOOTS, profile, 1), m, no, m, m, no, m, no, no, no);
@@ -88,14 +95,34 @@ public class HelpScreen extends Screen {
 				grid(graphics, left() + 142, y, ModContent.make(ModContent.CHESTPLATE, profile, 1), m, no, m, m, m, m, m, m, m);
 			}
 			case "there" -> {
-				ItemStack flip = new ItemStack(MoonContent.FLIPSTONE), blink = new ItemStack(MoonContent.BLINKSTONE), snooze = new ItemStack(MoonContent.SNOOZESTONE), rock = new ItemStack(MoonContent.MOON_ROCK), metal = new ItemStack(MoonContent.STARMETAL);
-				grid(graphics, left() + 30, y, new ItemStack(MoonContent.MOON_LAB), flip, blink, snooze, rock, new ItemStack(ModContent.LAB_ITEM), rock, rock, rock, rock);
-				grid(graphics, left() + 142, y, new ItemStack(MoonContent.MOON_GATE, 2), metal, flip, metal, blink, snooze, blink, rock, rock, rock);
+				int down = top() + 72;
+				for (Item kind : List.of(MoonContent.FLIPSTONE.asItem(), MoonContent.BLINKSTONE.asItem(), MoonContent.SNOOZESTONE.asItem(), MoonContent.STARMETAL.asItem(), MoonContent.MOON_ROCK.asItem())) {
+					ItemStack stack = new ItemStack(kind);
+					graphics.fakeItem(stack, left() + 12, down);
+					graphics.text(font, Component.empty().append(stack.getHoverName()).append(Tips.line("stone." + BuiltInRegistries.ITEM.getKey(kind).getPath())), left() + 33, down + 4, INK, false);
+					down += 18;
+				}
 			}
-			case "cloak" -> grid(graphics, left() + 85, y, ModContent.make(ModContent.CLOAK, profile, 1), m, new ItemStack(MoonContent.FLIPSTONE), m, m, m, m, m, m, m);
-			case "moon" -> grid(graphics, left() + 85, y, new ItemStack(MoonContent.LAUNCH_PAD_ITEM), iron, iron, iron, stone, dust, stone, stone, stone, stone);
+			case "moon_lab" -> listed(graphics, new ItemStack(MoonContent.MOON_LAB), flip, blink, snooze, rock, new ItemStack(ModContent.LAB_ITEM), rock, rock, rock, rock);
+			case "gate" -> listed(graphics, new ItemStack(MoonContent.MOON_GATE, 2), metal, flip, metal, blink, snooze, blink, rock, rock, rock);
+			case "cloak" -> listed(graphics, ModContent.make(ModContent.CLOAK, profile, 1), m, new ItemStack(MoonContent.FLIPSTONE), m, m, m, m, m, m, m);
+			case "moon" -> listed(graphics, new ItemStack(MoonContent.LAUNCH_PAD_ITEM), iron, iron, iron, stone, dust, stone, stone, stone, stone);
 			default -> {
 			}
+		}
+	}
+
+	/** A recipe with a list beside it that names every item and how many it takes. */
+	private void listed(GuiGraphicsExtractor graphics, ItemStack made, ItemStack... items) {
+		grid(graphics, left() + 12, top() + TALL - 92, made, items);
+		Map<Item, Integer> counts = new LinkedHashMap<>();
+		for (ItemStack item : items) if (!item.isEmpty()) counts.merge(item.getItem(), 1, Integer::sum);
+		int y = top() + TALL - 32 - 17 * Math.max(3, counts.size());
+		for (Map.Entry<Item, Integer> e : counts.entrySet()) {
+			ItemStack shown = Stream.of(items).filter(i -> i.is(e.getKey())).findFirst().orElseThrow();
+			graphics.fakeItem(shown, left() + 108, y);
+			graphics.text(font, Component.literal(e.getValue() + " ").append(shown.is(ModContent.MATERIAL) ? Tips.line("yours") : shown.getHoverName()), left() + 128, y + 4, INK, false);
+			y += 17;
 		}
 	}
 

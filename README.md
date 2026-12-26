@@ -26,8 +26,8 @@ Fabric is a free program that lets Minecraft use mods. The Minecraft Launcher ne
 
 Click each one. If the browser warns you about this type of file, choose **Keep**.
 
-- **[inventors-apprentice-0.6.2.jar](https://github.com/jcbritton23/inventors-apprentice/releases/download/v0.6.2/inventors-apprentice-0.6.2.jar)** (the mod)
-- **[fabric-api-0.170.1+26.4.1.jar](https://github.com/jcbritton23/inventors-apprentice/releases/download/v0.6.2/fabric-api-0.170.1%2B26.4.1.jar)** (it needs this to run)
+- **[inventors-apprentice-0.6.3.jar](https://github.com/jcbritton23/inventors-apprentice/releases/download/v0.6.3/inventors-apprentice-0.6.3.jar)** (the mod)
+- **[fabric-api-0.170.1+26.4.1.jar](https://github.com/jcbritton23/inventors-apprentice/releases/download/v0.6.3/fabric-api-0.170.1%2B26.4.1.jar)** (it needs this to run)
 
 Don't open them. They just need to go in the right folder.
 
@@ -52,7 +52,7 @@ You start with a **Lab**. Put it down, right-click it, and follow the hints on t
 ### Getting to the moon
 
 1. Invent 10 things, then go outside. A meteorite falls. Follow the beam of light and right-click the capsule to get the rocket plans.
-2. Press **J**, then **Rocket**. It lists every step for the 4 rocket parts and checks them off as you go.
+2. Press **J**, then **Rocket**. Each of the 4 rocket parts takes two steps: one mix in the Lab, then one shape at a crafting table. The page checks them off as you go.
 3. Press **Next: fly!** on that page to see how to make a Launch Pad and take off.
 
 In Creative, the Inventor's Apprentice tab has everything else.

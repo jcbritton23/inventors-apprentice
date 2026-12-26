@@ -56,24 +56,16 @@ public class LabTests {
 	@GameTest
 	public void rocketHintsReallyWork(GameTestHelper test) {
 		for (String part : Clues.PARTS) {
-			List<Entry> made = new java.util.ArrayList<>();
-			java.util.Map<Profile, Integer> bag = new java.util.HashMap<>();
-			int mixes = 0;
-			while (Clues.ready(made, part, p -> bag.getOrDefault(p, 0)) == null && mixes++ < 12) {
-				Clues.Step step = Clues.steps(made, part, p -> bag.getOrDefault(p, 0)).stream().filter(s -> !s.done()).findFirst().orElseThrow();
-				Profile a = ModContent.ingredient(step.first()), b = ModContent.ingredient(step.second());
-				Profile result = Mixer.mix(a, step.join() ? 2 : 1, b, 1).profile();
-				if (step.join()) {
-					bag.merge(a, -2, Integer::sum);
-					bag.merge(b, -1, Integer::sum);
-					check(test, bag.get(a) >= 0 && bag.get(b) >= 0, "the steps used more than he had for a " + part);
-				}
-				bag.merge(result, step.join() ? 3 : 8, Integer::sum);
-				if (made.stream().noneMatch(e -> e.key().equals(result.key()))) made.add(new Entry(result.key(), "", -1, "Tester", List.of()));
-			}
-			check(test, Clues.ready(made, part, p -> bag.getOrDefault(p, 0)) != null, "the steps never made a " + part + ": " + bag);
-			check(test, mixes <= (Clues.steps(List.of(), part, p -> 0).size() == 1 ? 1 : 5), part + " took " + mixes + " mixes");
+			List<ItemStack> mix = Clues.mix(part);
+			Profile a = ModContent.ingredient(mix.getFirst()), b = ModContent.ingredient(mix.getLast()), made = Mixer.mix(a, 1, b, 1).profile();
+			check(test, MoonContent.qualifies(made, part), "the mix shown for a " + part + " makes " + made);
+			List<Entry> known = List.of(new Entry(made.key(), "", -1, "Tester", List.of()));
+			check(test, made.equals(Clues.ready(known, part, p -> 8)), "one mix should be enough for a " + part);
+			check(test, Clues.ready(known, part, p -> Clues.pieces(part) - 1) == null, "too few pieces should not count for a " + part);
 		}
+		// What he made for the old steps still counts, and the engine's material is not spent on the fuel tank.
+		check(test, MoonContent.qualifies(Profile.parse("floaty=60,heat_proof=90"), "hull") && MoonContent.qualifies(Profile.parse("tough=80,explosive=50,frosty=50"), "engine"), "materials from before should still work");
+		check(test, Clues.ready(List.of(new Entry("tough=50,explosive=50", "", -1, "Tester", List.of())), "fuel_tank", p -> 8) == null, "engine material should be saved for the engine");
 		test.succeed();
 	}
 

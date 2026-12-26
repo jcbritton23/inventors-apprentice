@@ -37,7 +37,7 @@ public class CapsuleBlock extends Block {
 	}
 
 	private static void open(ServerLevel level, BlockPos pos) {
-		Block.popResource(level, pos, new ItemStack(Items.GUNPOWDER, 4));
+		Block.popResource(level, pos, new ItemStack(Items.GUNPOWDER, 5));
 		level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 50, 0.2, 0.2, 0.2, 0.2);
 		level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1, 1.5F);
 		Journal.of(level.getServer()).findPlans(level.getServer());

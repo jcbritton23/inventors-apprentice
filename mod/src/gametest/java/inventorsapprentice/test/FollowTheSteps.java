@@ -100,24 +100,24 @@ public class FollowTheSteps implements FabricClientGameTest {
 				ServerPlayer player = player(server);
 				player.getInventory().clearContent();
 				Journal.of(server).findPlans(server);
-				List.of(new ItemStack(Items.COBBLESTONE, 10), new ItemStack(Items.GLASS), new ItemStack(Items.BRICK, 2), new ItemStack(Items.FEATHER, 2),
-						new ItemStack(Items.REDSTONE, 2), new ItemStack(Items.IRON_INGOT, 3), new ItemStack(Items.GUNPOWDER, 4)).forEach(player.getInventory()::add);
+				List.of(new ItemStack(Items.COBBLESTONE, 9), new ItemStack(Items.GLASS), new ItemStack(Items.BRICK), new ItemStack(Items.FEATHER),
+						new ItemStack(Items.REDSTONE, 2), new ItemStack(Items.IRON_INGOT, 3), new ItemStack(Items.GUNPOWDER, 5)).forEach(player.getInventory()::add);
 			});
 			context.waitTicks(20);
 			page(context, "steps_1_start");
 			int mixes = 0;
 			for (String part : Clues.PARTS) {
-				for (int go = 0; go < 9; go++) {
+				for (int go = 0; go < 2; go++) {
 					Profile ready = world.getServer().computeOnServer(server -> Clues.ready(Journal.of(server).entries(), part, p -> held(player(server), p)));
 					if (ready != null) break;
 					world.getServer().runOnServer(server -> {
 						ServerPlayer player = player(server);
-						Clues.Step step = Clues.steps(Journal.of(server).entries(), part, p -> held(player, p)).stream().filter(s -> !s.done()).findFirst().orElseThrow();
+						List<ItemStack> mix = Clues.mix(part);
 						BlockPos lab = player.blockPosition().offset(-1, 0, 1);
 						player.level().setBlockAndUpdate(lab, ModContent.LAB.defaultBlockState());
 						player.openMenu(ModContent.LAB.defaultBlockState().getMenuProvider(player.level(), lab));
-						player.containerMenu.getSlot(0).set(take(player, step.first(), step.join() ? 2 : 1));
-						player.containerMenu.getSlot(1).set(take(player, step.second(), 1));
+						player.containerMenu.getSlot(0).set(take(player, mix.getFirst(), 1));
+						player.containerMenu.getSlot(1).set(take(player, mix.getLast(), 1));
 					});
 					context.waitForScreen(LabScreen.class);
 					context.waitTicks(5);
@@ -130,7 +130,6 @@ public class FollowTheSteps implements FabricClientGameTest {
 					});
 					context.waitTicks(5);
 					mixes++;
-					if (part.equals("engine") && go == 1) page(context, "steps_2_engine");
 				}
 				if (part.equals("engine")) page(context, "steps_3_craft_engine");
 				Profile ready = world.getServer().computeOnServer(server -> Clues.ready(Journal.of(server).entries(), part, p -> held(player(server), p)));

@@ -128,7 +128,7 @@ public class MoonLife implements FabricClientGameTest {
 				ServerLevel level = player.level();
 				level.getBlockState(capsule).useWithoutItem(level, player, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(capsule), net.minecraft.core.Direction.UP, capsule, false));
 				need(level.getBlockState(capsule).isAir() && Journal.of(server).story().plans(), "opening the capsule should give the plans");
-				need(level.getEntitiesOfClass(ItemEntity.class, new AABB(capsule).inflate(6)).stream().filter(e -> e.getItem().is(Items.GUNPOWDER)).mapToInt(e -> e.getItem().getCount()).sum() == 4, "and 4 gunpowder");
+				need(level.getEntitiesOfClass(ItemEntity.class, new AABB(capsule).inflate(6)).stream().filter(e -> e.getItem().is(Items.GUNPOWDER)).mapToInt(e -> e.getItem().getCount()).sum() == 5, "and 5 gunpowder: 1 for the engine and 4 to fly");
 				player.getAbilities().flying = false;
 				player.onUpdateAbilities();
 				player.teleportTo(capsule.getX() + 14.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING, capsule.getX() + 14, capsule.getZ()), capsule.getZ() + 0.5);

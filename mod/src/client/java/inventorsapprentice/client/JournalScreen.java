@@ -28,7 +28,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Everything invented in this world: names, traits, and how to make each one again. */
 public class JournalScreen extends Screen {
-	private static final int WIDE = 340, TALL = 216, ROWS = 7, PAPER = 0xFFEFE3C4, INK = 0xFF3A2A1C, FAINT = 0xFF8A7558, SECRET = 0xFF9020B0, DONE = 0xFF207030;
+	private static final int WIDE = 340, TALL = 216, ROWS = 7, PAPER = 0xFFEFE3C4, INK = 0xFF3A2A1C, FAINT = 0xFF8A7558, SECRET = 0xFF9020B0, DONE = 0xFF207030, TODO = 0xFFA04800;
 	private int page;
 	private enum View { INVENTIONS, ROCKET, SHIP }
 	private View view = View.INVENTIONS;
@@ -242,7 +242,7 @@ public class JournalScreen extends Screen {
 		return font.width(name) <= room ? name : font.plainSubstrByWidth(name, room - 6) + "...";
 	}
 
-	/** Every step for every part, checked off as he goes, counting what he carries. */
+	/** The two steps for every part, checked off as he goes, counting what he carries. */
 	private void drawRocket(GuiGraphicsExtractor graphics) {
 		graphics.text(font, PadScreen.line("parts"), left() + 8, top() + 10, INK, false);
 		boolean all = Clues.PARTS.stream().allMatch(part -> minecraft.player.getInventory().countItem(MoonContent.parts().get(part)) > 0);
@@ -256,30 +256,21 @@ public class JournalScreen extends Screen {
 				int x = left() + 10 + i % 3 * 12, at = y + i / 3 * 12;
 				graphics.fill(x, at, x + 11, at + 11, c == 'M' ? finished ? 0xFF6FA860 : ready != null ? 0xFF000000 | Known.color(ready) : 0xFFB8A078 : c == 'R' ? 0xFFC02020 : 0xFFDDCDA6);
 			}
-			MutableComponent needs = Component.empty().append(PadScreen.line(part)).append(": ");
-			Rules.get().rocket().get(part).forEach((trait, level) -> {
-				if (needs.getSiblings().size() > 2) needs.append(", ");
-				needs.append(InventionText.trait(trait).append(" " + level));
-			});
-			int x = left() + 54, at = y + 1;
-			graphics.text(font, needs, x, at, INK, false);
-			if (finished) graphics.text(font, PadScreen.line("part_done"), x, at + 11, DONE, false);
+			int x = left() + 54, at = y + 2;
+			graphics.text(font, PadScreen.line(part), x, at, INK, false);
+			if (finished) graphics.text(font, PadScreen.line("part_done"), x, at + 12, DONE, false);
 			else if (ready != null) {
-				graphics.text(font, PadScreen.line("have", held(ready), name(ready, 170)), x, at + 11, DONE, false);
-				graphics.text(font, PadScreen.line("craft_it", Clues.pieces(part)), x, at + 21, DONE, false);
+				graphics.text(font, PadScreen.line("have", held(ready), name(ready, 180)), x, at + 12, DONE, false);
+				graphics.text(font, PadScreen.line("craft_it", Clues.pieces(part)), x, at + 23, DONE, false);
 			}
 			else {
-				List<Clues.Step> steps = Clues.steps(Known.all(), part, this::held);
-				for (int i = 0; i < steps.size(); i++) {
-					Clues.Step step = steps.get(i);
-					at += 10;
-					Component text;
-					if (steps.size() == 1) text = PadScreen.line("step.only", step.first().getHoverName(), step.second().getHoverName());
-					else if (!step.join()) text = PadScreen.line("step.mix", i + 1, step.first().getHoverName(), step.second().getHoverName());
-					else text = PadScreen.line("step.join", step.need());
-					if (step.made() != null) text = text.copy().append(step.done() ? PadScreen.line("step.done", name(step.made(), 76)) : PadScreen.line("step.more", step.have(), step.need()));
-					graphics.text(font, text, x, at, step.done() ? DONE : 0xFFA04800, false);
-				}
+				List<ItemStack> mix = Clues.mix(part);
+				graphics.text(font, PadScreen.line("mix_it", mix.getFirst().getHoverName(), mix.getLast().getHoverName()), x, at + 12, TODO, false);
+				graphics.text(font, PadScreen.line("then_craft", Clues.pieces(part)), x, at + 23, TODO, false);
+				int icons = left() + WIDE - 54;
+				graphics.fakeItem(mix.getFirst(), icons, y + 8);
+				graphics.text(font, "+", icons + 19, y + 13, INK, false);
+				graphics.fakeItem(mix.getLast(), icons + 28, y + 8);
 			}
 			y += 41;
 		}

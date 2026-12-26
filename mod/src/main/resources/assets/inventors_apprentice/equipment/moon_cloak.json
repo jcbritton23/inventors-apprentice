@@ -1,0 +1,15 @@
+{
+  "layers": {
+    "wings": [
+      {
+        "dyeable": {
+          "color_when_undyed": -1
+        },
+        "texture": "inventors_apprentice:moon_cloak"
+      },
+      {
+        "texture": "inventors_apprentice:moon_cloak_stars"
+      }
+    ]
+  }
+}

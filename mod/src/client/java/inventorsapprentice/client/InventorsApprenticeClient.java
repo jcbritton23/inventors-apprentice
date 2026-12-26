@@ -72,6 +72,7 @@ public class InventorsApprenticeClient implements ClientModInitializer {
 			Profile made = stack.get(ModContent.PROFILE);
 			if (made != null && Minecraft.getInstance().player != null) {
 				String form = stack.is(ModContent.INVENTION_BLOCK_ITEM) ? "block" : stack.is(ModContent.BOOTS) ? "boots" : stack.is(ModContent.SWORD) ? "sword" : stack.getItem() instanceof InventionTool ? "tool" : ModContent.GEAR.containsValue(stack.getItem()) ? "armor" : "";
+				if (stack.is(ModContent.CLOAK)) lines.add(Component.translatable("moon.inventors_apprentice.cloak_use").withStyle(ChatFormatting.AQUA));
 				if (stack.is(ModContent.MATERIAL)) lines.add(Component.translatable("lab.inventors_apprentice.make_hint").withStyle(ChatFormatting.DARK_GREEN));
 				else if (!form.isEmpty()) InventionText.uses(made, form).forEach(use -> lines.add(use.withStyle(ChatFormatting.DARK_GREEN)));
 			}

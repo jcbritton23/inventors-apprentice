@@ -1,5 +1,6 @@
 package inventorsapprentice.moon;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import inventorsapprentice.InventorsApprentice;
 import inventorsapprentice.content.ModContent;
 import inventorsapprentice.rules.Profile;
@@ -88,10 +89,15 @@ public final class MoonContent {
 		return entity.level().dimension() == MOON;
 	}
 
+	/** A Moon Cloak brings the moon's gravity along. */
+	public static boolean cloaked(LivingEntity entity) {
+		return entity.getItemBySlot(EquipmentSlot.CHEST).is(ModContent.CLOAK);
+	}
+
 	private static void gravity(LivingEntity entity) {
 		AttributeInstance gravity = entity.getAttribute(Attributes.GRAVITY);
 		if (gravity == null) return;
-		if (onMoon(entity)) gravity.addOrUpdateTransientModifier(LIGHT);
+		if (onMoon(entity) || cloaked(entity)) gravity.addOrUpdateTransientModifier(LIGHT);
 		else gravity.removeModifier(LIGHT.id());
 	}
 
@@ -103,7 +109,7 @@ public final class MoonContent {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 10 == 0) server.getPlayerList().getPlayers().forEach(MoonContent::gravity);
 		});
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(onMoon(entity) && source.is(DamageTypeTags.IS_FALL)));
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !((onMoon(entity) || cloaked(entity)) && source.is(DamageTypeTags.IS_FALL)));
 		Flights.register();
 		Launches.register();
 		Meteors.register();

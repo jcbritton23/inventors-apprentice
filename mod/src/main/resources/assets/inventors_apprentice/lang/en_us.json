@@ -346,5 +346,10 @@
   "moon.inventors_apprentice.fly.own": "Want your own ship? Put blocks on the pad in any shape, up to %1$s wide, %1$s long, and %2$s tall. Add your 4 parts and a seat anywhere on it.",
   "moon.inventors_apprentice.own_only": "(for your own ship)",
   "moon.inventors_apprentice.have": "You have %s %s.",
-  "moon.inventors_apprentice.all_done": "You have all 4 parts! Press Next: fly!"
+  "moon.inventors_apprentice.all_done": "You have all 4 parts! Press Next: fly!",
+  "moon.inventors_apprentice.cloak_use": "Wear it to jump and float like you're on the moon",
+  "help.inventors_apprentice.tip.cloak": "You found Flipstone!",
+  "help.inventors_apprentice.tip.cloak.text": "Make a Moon Cloak and take the moon's gravity home! Press J, then Help.",
+  "help.inventors_apprentice.cloak": "Moon Cloak",
+  "help.inventors_apprentice.cloak.text": "Wear it on Earth to jump and float like you're on the moon. Falls can't hurt you, and it has your material's powers too.\n\nCraft it like a chestplate, from any material you invented, with a Flipstone from the moon in the gap."
 }

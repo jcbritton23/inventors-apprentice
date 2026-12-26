@@ -100,8 +100,11 @@ public final class ModContent {
 	public static final Item HELMET = armor("invention_helmet", "Helmet", EquipmentSlot.HEAD);
 	public static final Item CHESTPLATE = armor("invention_chestplate", "Chestplate", EquipmentSlot.CHEST);
 	public static final Item LEGGINGS = armor("invention_leggings", "Leggings", EquipmentSlot.LEGS);
-	/** Everything with the iron shapes, by recipe name. */
-	public static final Map<String, Item> GEAR = Map.of("pickaxe", PICKAXE, "axe", AXE, "axe_left", AXE, "shovel", SHOVEL, "helmet", HELMET, "chestplate", CHESTPLATE, "leggings", LEGGINGS);
+	/** Moon gravity to wear. A chestplate shape with a Flipstone in the gap. */
+	public static final Item CLOAK = item("moon_cloak", p -> new InventionItem(p, "Moon Cloak"), new Item.Properties().durability(100).component(DataComponents.EQUIPPABLE,
+			Equippable.builder(EquipmentSlot.CHEST).setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, InventorsApprentice.id("moon_cloak"))).setDamageOnHurt(false).build()));
+	/** Everything with the iron shapes, and the cloak, by recipe name. */
+	public static final Map<String, Item> GEAR = Map.of("pickaxe", PICKAXE, "axe", AXE, "axe_left", AXE, "shovel", SHOVEL, "helmet", HELMET, "chestplate", CHESTPLATE, "leggings", LEGGINGS, "cloak", CLOAK);
 
 	public static final BlockEntityType<InventionBlockEntity> INVENTION_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
 			InventorsApprentice.id("invention_block"), FabricBlockEntityTypeBuilder.create(InventionBlockEntity::new, INVENTION_BLOCK, HULL, ENGINE, FUEL_TANK, WINDOW, SHELL).build());
@@ -171,8 +174,8 @@ public final class ModContent {
 					.add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, item == AXE ? -3.1 : -2.9, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND).build();
 		}
 		if (item != SWORD) {
-			int armor = item == HELMET ? 2 : item == CHESTPLATE ? 5 : 4;
-			EquipmentSlotGroup slot = item == HELMET ? EquipmentSlotGroup.HEAD : item == CHESTPLATE ? EquipmentSlotGroup.CHEST : EquipmentSlotGroup.LEGS;
+			int armor = item == HELMET || item == CLOAK ? 2 : item == CHESTPLATE ? 5 : 4;
+			EquipmentSlotGroup slot = item == HELMET ? EquipmentSlotGroup.HEAD : item == CHESTPLATE || item == CLOAK ? EquipmentSlotGroup.CHEST : EquipmentSlotGroup.LEGS;
 			return list.add(Attributes.ARMOR, new AttributeModifier(InventorsApprentice.id(slot.getSerializedName()), armor + tough, AttributeModifier.Operation.ADD_VALUE), slot).build();
 		}
 		return list.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 4 + tough, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)

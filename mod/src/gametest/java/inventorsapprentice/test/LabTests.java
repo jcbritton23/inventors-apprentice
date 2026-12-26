@@ -314,4 +314,16 @@ public class LabTests {
 		check(test, Ship.scan(level, pad).problem().equals("touching"), "too wide should be noticed");
 		test.succeed();
 	}
+
+	/** The cloak needs its Flipstone, keeps the material's powers, and gives moon gravity only while it is worn. */
+	@GameTest
+	public void moonCloak(GameTestHelper test) {
+		Profile profile = Profile.parse("bouncy=70");
+		ItemStack m = ModContent.make(ModContent.MATERIAL, profile, 1), flip = new ItemStack(inventorsapprentice.moon.MoonContent.FLIPSTONE);
+		ItemStack cloak = craft(test, 3, 3, m, flip, m, m, m, m, m, m, m);
+		check(test, cloak.is(ModContent.CLOAK) && profile.equals(cloak.get(ModContent.PROFILE)), "should be a cloak of his material: " + cloak);
+		check(test, craft(test, 3, 3, m, ItemStack.EMPTY, m, m, m, m, m, m, m).is(ModContent.CHESTPLATE), "no Flipstone is still a chestplate");
+		check(test, craft(test, 3, 3, m, new ItemStack(Items.COBBLESTONE), m, m, m, m, m, m, m).isEmpty(), "only a Flipstone works");
+		test.succeed();
+	}
 }

@@ -12,7 +12,7 @@ import net.minecraft.world.item.Items;
 
 /** Short pages on how everything works, opened from the Journal. */
 public class HelpScreen extends Screen {
-	private static final List<String> PAGES = List.of("start", "lab", "mix", "name", "craft", "more", "secrets", "moon", "there");
+	private static final List<String> PAGES = List.of("start", "lab", "mix", "name", "craft", "more", "secrets", "moon", "there", "cloak");
 	private static final int WIDE = 260, TALL = 196, INK = 0xFF3A2A1C, FAINT = 0xFF8A7558;
 	private int page;
 
@@ -92,6 +92,7 @@ public class HelpScreen extends Screen {
 				grid(graphics, left() + 30, y, new ItemStack(MoonContent.MOON_LAB), flip, blink, snooze, rock, new ItemStack(ModContent.LAB_ITEM), rock, rock, rock, rock);
 				grid(graphics, left() + 142, y, new ItemStack(MoonContent.MOON_GATE, 2), metal, flip, metal, blink, snooze, blink, rock, rock, rock);
 			}
+			case "cloak" -> grid(graphics, left() + 85, y, ModContent.make(ModContent.CLOAK, profile, 1), m, new ItemStack(MoonContent.FLIPSTONE), m, m, m, m, m, m, m);
 			case "moon" -> grid(graphics, left() + 85, y, new ItemStack(MoonContent.LAUNCH_PAD_ITEM), iron, iron, iron, stone, dust, stone, stone, stone, stone);
 			default -> {
 			}

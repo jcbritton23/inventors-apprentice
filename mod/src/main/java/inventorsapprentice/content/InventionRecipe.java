@@ -25,7 +25,7 @@ public class InventionRecipe extends CustomRecipe {
 		this.shape = shape;
 	}
 
-	/** M is the material, S a stick, R redstone, and a space is empty. */
+	/** M is the material, S a stick, R redstone, F a Flipstone, and a space is empty. */
 	private String pattern(CraftingInput input) {
 		return switch (shape) {
 			case "block" -> input.width() == 2 && input.height() == 2 ? "MMMM" : null;
@@ -38,6 +38,7 @@ public class InventionRecipe extends CustomRecipe {
 			case "shovel" -> input.width() == 1 && input.height() == 3 ? "MSS" : null;
 			case "helmet" -> input.width() == 3 && input.height() == 2 ? "MMMM M" : null;
 			case "chestplate" -> input.width() == 3 && input.height() == 3 ? "M MMMMMMM" : null;
+			case "cloak" -> input.width() == 3 && input.height() == 3 ? "MFMMMMMMM" : null;
 			case "leggings" -> input.width() == 3 && input.height() == 3 ? "MMMM MM M" : null;
 			case "hull" -> input.width() == 3 && input.height() == 3 ? "MMMM MMMM" : null;
 			case "engine" -> input.width() == 3 && input.height() == 3 ? "MMMMRMM M" : null;
@@ -61,6 +62,9 @@ public class InventionRecipe extends CustomRecipe {
 				}
 				case 'S' -> {
 					if (!stack.is(Items.STICK)) return null;
+				}
+				case 'F' -> {
+					if (!stack.is(MoonContent.FLIPSTONE.asItem())) return null;
 				}
 				case 'R' -> {
 					if (!stack.is(Items.REDSTONE)) return null;
@@ -86,7 +90,7 @@ public class InventionRecipe extends CustomRecipe {
 			case "block" -> ModContent.make(ModContent.INVENTION_BLOCK_ITEM, profile, 4);
 			case "boots" -> ModContent.make(ModContent.BOOTS, profile, 1);
 			case "sword" -> ModContent.make(ModContent.SWORD, profile, 1);
-			case "pickaxe", "axe", "axe_left", "shovel", "helmet", "chestplate", "leggings" -> ModContent.make(ModContent.GEAR.get(shape), profile, 1);
+			case "pickaxe", "axe", "axe_left", "shovel", "helmet", "chestplate", "leggings", "cloak" -> ModContent.make(ModContent.GEAR.get(shape), profile, 1);
 			default -> ModContent.make(MoonContent.parts().get(shape), profile, 1);
 		};
 	}

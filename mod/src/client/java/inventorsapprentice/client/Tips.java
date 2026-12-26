@@ -104,5 +104,6 @@ public final class Tips {
 		if (Known.story().plans()) show("rocket");
 		else if (Known.story().meteor().isPresent()) show("meteor");
 		if (MoonContent.onMoon(client.player)) show("moon");
+		if (client.player.getInventory().contains(stack -> stack.is(MoonContent.FLIPSTONE.asItem()))) show("cloak");
 	}
 }

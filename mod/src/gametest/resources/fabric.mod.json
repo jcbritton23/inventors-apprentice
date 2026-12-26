@@ -12,6 +12,7 @@
     "fabric-client-gametest": [
       "inventorsapprentice.test.OpeningPicture",
       "inventorsapprentice.test.FollowTheSteps",
+      "inventorsapprentice.test.CloakJump",
       "inventorsapprentice.test.FirstMinutes",
       "inventorsapprentice.test.MoonLife",
       "inventorsapprentice.test.MoonTrip",

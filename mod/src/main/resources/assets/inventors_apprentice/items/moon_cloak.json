@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "inventors_apprentice:item/moon_cloak",
+    "tints": [
+      {
+        "type": "inventors_apprentice:invention"
+      }
+    ]
+  }
+}

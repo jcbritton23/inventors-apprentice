@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "inventors_apprentice:item/moon_cloak",
+    "layer1": "inventors_apprentice:item/moon_cloak_stars"
+  }
+}
